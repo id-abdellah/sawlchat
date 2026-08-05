@@ -1,0 +1,16 @@
+spring:
+  application:
+    name: sawlchat
+  datasource:
+    url: jdbc:postgresql://localhost:5432/sawlchat
+    username: obito
+    password: mohamed_idabdellah@2002
+    driver-class-name: org.postgresql.Driver
+  jpa:
+    hibernate:
+      ddl-auto: update
+    database: postgresql
+    show-sql: true
+
+jwt:
+  secret: 561b91c89e4f4f02afe4d9d46f81e24c
