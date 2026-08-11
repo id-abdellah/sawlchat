@@ -9,6 +9,7 @@ import org.springframework.web.bind.annotation.RestController;
 
 import com.obito.sawlChat.dto.ApiResponse;
 import com.obito.sawlChat.dto.auth.SigninRequest;
+import com.obito.sawlChat.dto.auth.SigninResponse;
 import com.obito.sawlChat.dto.auth.SignupRequest;
 import com.obito.sawlChat.services.UserService;
 
@@ -30,8 +31,9 @@ public class AuthController {
 	}
 
 	@PostMapping("/signin")
-	public ApiResponse<String> signin(@Valid @RequestBody SigninRequest body) {
-		String jwt = userService.login(body);
-		return new ApiResponse<>(true, "", jwt);
+	public ApiResponse<SigninResponse> signin(@Valid @RequestBody SigninRequest body) {
+		SigninResponse signinResponse = userService.login(body);
+		return new ApiResponse<>(true, "", signinResponse);
 	}
+
 }

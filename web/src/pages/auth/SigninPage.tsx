@@ -21,6 +21,7 @@ import { Api } from "@/lib/api";
 import type { ApiResponse } from "@/dto/ApiResponse";
 import { authStoreLogin } from "@/store/auth.store";
 import { Loader } from "lucide-react";
+import type { SigninResponse } from "@/dto/auth/SigninResponse";
 
 type FormData = z.infer<typeof SigninRequestSchema>;
 
@@ -41,11 +42,9 @@ export default function SigninPage() {
 
 	const onSubmit: SubmitHandler<FormData> = async (data: FormData) => {
 		try {
-			const res = await Api.post<ApiResponse<string>, SigninRequest>(
-				"/api/v1/auth/signin",
-				data,
-			);
-			authStoreLogin(res.data);
+			const res = await Api.post<ApiResponse<SigninResponse>, SigninRequest>("/api/v1/auth/signin", data);
+			if (!res.data.verified) return navigate("/verify-email", { state: { email: data.email } });
+			authStoreLogin(res.data.token!);
 			navigate("/", { replace: true });
 		} catch (error) {
 			if (error instanceof Error) {

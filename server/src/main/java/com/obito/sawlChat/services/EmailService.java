@@ -11,7 +11,7 @@ import lombok.RequiredArgsConstructor;
 public class EmailService {
 	private final JavaMailSender mailSender;
 
-	public void sendVerificationEmail(String to, String code) {
+	public void sendVerificationOtp(String to, String code) {
 		SimpleMailMessage message = new SimpleMailMessage();
 		message.setFrom("master.mohamed2018@gmail.com");
 		message.setTo(to);

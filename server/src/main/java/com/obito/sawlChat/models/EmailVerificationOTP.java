@@ -2,6 +2,8 @@ package com.obito.sawlChat.models;
 
 import java.time.Instant;
 
+import org.hibernate.annotations.CreationTimestamp;
+
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.FetchType;
@@ -33,7 +35,11 @@ public class EmailVerificationOTP {
 	@Column(nullable = false)
 	private Instant expiresAt;
 
+	@Column(nullable = false)
+	@CreationTimestamp
+	private Instant createdAt;
+
 	@ManyToOne(fetch = FetchType.LAZY)
-	@JoinColumn(name = "user_id")
+	@JoinColumn(name = "user_id", nullable = false)
 	private User user;
 }
