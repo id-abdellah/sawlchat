@@ -1,0 +1,82 @@
+package com.obito.sawlChat.models;
+
+import java.time.Instant;
+import java.util.List;
+
+import org.hibernate.annotations.CreationTimestamp;
+import org.hibernate.annotations.UpdateTimestamp;
+
+import com.obito.sawlChat.enums.UserRole;
+
+import jakarta.persistence.Column;
+import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
+import jakarta.persistence.GeneratedValue;
+import jakarta.persistence.GenerationType;
+import jakarta.persistence.Id;
+import jakarta.persistence.OneToMany;
+import jakarta.persistence.SequenceGenerator;
+import jakarta.persistence.Table;
+import lombok.AllArgsConstructor;
+import lombok.Builder;
+import lombok.Data;
+import lombok.NoArgsConstructor;
+
+@Entity
+@Table(name = "users")
+@Builder
+@Data
+@NoArgsConstructor
+@AllArgsConstructor
+public class User {
+	@Id
+	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "user_sequence")
+	@SequenceGenerator(name = "user_sequence", sequenceName = "user_sequence", allocationSize = 25, initialValue = 1000)
+	private Long id;
+
+	@Column(nullable = false)
+	private String firstName;
+
+	@Column(nullable = false)
+	private String lastName;
+
+	@Column(nullable = false)
+	@Enumerated(EnumType.STRING)
+	private UserRole role;
+
+	@Column(unique = true, nullable = false)
+	private String email;
+
+	@Column(nullable = false)
+	private String passwordHash;
+
+	@Builder.Default
+	private boolean active = true;
+
+	private String profileUrl;
+
+	@Column(nullable = false)
+	@Builder.Default
+	private boolean emailVerified = false;
+
+	@CreationTimestamp
+	@Column(nullable = false, updatable = false)
+	private Instant createdAt;
+
+	@UpdateTimestamp
+	@Column(nullable = false, updatable = true)
+	private Instant lastUpdatedAt;
+
+	@OneToMany(mappedBy = "sender")
+	private List<Message> messages;
+
+	@OneToMany(mappedBy = "user")
+	private List<MessageReaction> messageReactions;
+
+	@OneToMany(mappedBy = "user")
+	private List<ConversationMember> conversationMembers;
+
+	@OneToMany(mappedBy = "user")
+	private List<EmailVerificationOTP> emailVerificationOTPs;
+}
