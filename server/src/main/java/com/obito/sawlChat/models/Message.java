@@ -39,7 +39,10 @@ public class Message {
 	private String content;
 
 	@Builder.Default
-	private Boolean isEdited = false;
+	private boolean isEdited = false;
+
+	@Builder.Default
+	private boolean starred = false;
 
 	@CreationTimestamp
 	private Instant createdAt;

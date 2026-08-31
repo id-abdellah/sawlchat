@@ -1,8 +1,7 @@
 import { z } from "zod";
 
 export const SigninResponseSchema = z.object({
-	token: z.string().nullable(),
-	verified: z.boolean()
+	token: z.string()
 });
 
 export type SigninResponse = z.infer<typeof SigninResponseSchema>;

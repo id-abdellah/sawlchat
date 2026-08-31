@@ -21,12 +21,8 @@ import lombok.RequiredArgsConstructor;
 public class OtpService {
 	private final EmailVerificationOTPRepo emailVerificationOTPRepo;
 	private final OTPGenerator otpGenerator;
-	private final EmailService emailService;
+	// private final EmailService emailService;
 	private final UserRepo userRepo;
-
-	public void createOtp(User user) {
-		createOtp(user.getEmail());
-	}
 
 	public void createOtp(String email) {
 
@@ -41,9 +37,10 @@ public class OtpService {
 				.user(user)
 				.build();
 
-		EmailVerificationOTP savedOtp = emailVerificationOTPRepo.save(otp);
+		// EmailVerificationOTP savedOtp = emailVerificationOTPRepo.save(otp);
+		emailVerificationOTPRepo.save(otp);
 
-		emailService.sendVerificationOtp(user.getEmail(), savedOtp.getOtp());
+		// emailService.sendVerificationOtp(user.getEmail(), savedOtp.getOtp());
 	}
 
 	public boolean verifyOtp(User user, String otp) {

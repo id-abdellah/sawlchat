@@ -1,5 +1,6 @@
 package com.obito.sawlChat.repositories;
 
+import java.util.List;
 import java.util.Optional;
 
 import org.springframework.data.jpa.repository.JpaRepository;
@@ -12,6 +13,8 @@ public interface UserRepo extends JpaRepository<User, Long> {
 	Optional<User> findById(Long userId);
 
 	Optional<User> findByEmail(String email);
+
+	public List<User> findByEmailEqualsIgnoreCase(String emailSearch);
 
 	public boolean existsByEmail(String email);
 

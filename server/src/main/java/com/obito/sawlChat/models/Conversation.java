@@ -8,6 +8,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import com.obito.sawlChat.enums.ConversationType;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -51,9 +52,9 @@ public class Conversation {
 	@UpdateTimestamp
 	private Instant lastUpdatedAt;
 
-	@OneToMany(mappedBy = "conversation")
+	@OneToMany(mappedBy = "conversation", cascade = CascadeType.REMOVE)
 	private List<Message> messages;
 
-	@OneToMany(mappedBy = "conversation")
+	@OneToMany(mappedBy = "conversation", cascade = CascadeType.REMOVE)
 	private List<ConversationMember> members;
 }

@@ -1,5 +1,7 @@
 package com.obito.sawlChat.services;
 
+import java.util.List;
+
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
 import org.springframework.security.authentication.UsernamePasswordAuthenticationToken;
@@ -13,6 +15,8 @@ import com.obito.sawlChat.dto.auth.SigninResponse;
 import com.obito.sawlChat.dto.auth.SignupRequest;
 import com.obito.sawlChat.dto.auth.VerifyEmailRequest;
 import com.obito.sawlChat.dto.auth.VerifyEmailResponse;
+import com.obito.sawlChat.dto.users.MeResponse;
+import com.obito.sawlChat.dto.users.UserSearchResponse;
 import com.obito.sawlChat.enums.UserRole;
 import com.obito.sawlChat.errors.AppError;
 import com.obito.sawlChat.models.User;
@@ -28,25 +32,28 @@ public class UserService {
 	private final UserRepo userRepo;
 	private final OtpService otpService;
 
+	private final CurrentUserService currentUserService;
+
 	private final PasswordEncoder passwordEncoder;
 	private final JwtUtil jwtUtil;
 	private final AuthenticationManager authenticationManager;
 
 	public void createUser(SignupRequest signupRequest) {
 
-		isUserExists(signupRequest.email());
+		_isUserExists(signupRequest.email());
 
 		final User user = User.builder()
 				.firstName(signupRequest.firstName())
 				.lastName(signupRequest.lastName())
 				.email(signupRequest.email())
 				.role(UserRole.ROLE_USER)
+				.emailVerified(true)
 				.passwordHash(passwordEncoder.encode(signupRequest.password()))
 				.build();
 
-		final User savedUser = userRepo.save(user);
+		User savedUser = userRepo.save(user);
 
-		otpService.createOtp(savedUser);
+		otpService.createOtp(savedUser.getEmail());
 	}
 
 	public SigninResponse login(SigninRequest signinRequest) {
@@ -57,12 +64,12 @@ public class UserService {
 
 		final String token = jwtUtil.generatedToken(userDetails.getUsername());
 
-		return new SigninResponse(token, isEmailVerified(signinRequest.email()));
+		return new SigninResponse(token);
 	}
 
 	@Transactional
 	public VerifyEmailResponse verifyEmail(VerifyEmailRequest verifyEmailRequest) {
-		User user = userRepo.findByEmail(verifyEmailRequest.email()).orElseThrow();
+		User user = userRepo.findByEmail(currentUserService.getEmail()).orElseThrow();
 		boolean isEqual = otpService.verifyOtp(user, verifyEmailRequest.otp());
 		if (isEqual) {
 			user.setEmailVerified(true);
@@ -70,13 +77,37 @@ public class UserService {
 		return new VerifyEmailResponse(isEqual);
 	}
 
-	private void isUserExists(String email) {
-		if (userRepo.existsByEmail(email))
-			throw new AppError(HttpStatus.CONFLICT, "User already exists!");
+	public MeResponse me() {
+		String userEmail = currentUserService.getEmail();
+		User user = userRepo.findByEmail(userEmail).orElseThrow();
+		MeResponse userResponse = MeResponse.builder()
+				.id(user.getId())
+				.firstName(user.getFirstName())
+				.lastName(user.getLastName())
+				.email(user.getEmail())
+				.isEmailVerified(user.isEmailVerified())
+				.profileUrl("/uploads/profiles/" + user.getProfileUrl())
+				.role(user.getRole())
+				.build();
+		return userResponse;
 	}
 
-	private boolean isEmailVerified(String email) {
-		User user = userRepo.findByEmail(email).orElseThrow();
-		return user.isEmailVerified();
+	public List<UserSearchResponse> searchUsers(String searchEmail) {
+		List<User> foundUsers = userRepo.findByEmailEqualsIgnoreCase(searchEmail);
+		List<UserSearchResponse> toResponseDto = foundUsers.stream().map(
+				user -> UserSearchResponse.builder()
+						.email(user.getEmail())
+						.firstName(user.getFirstName())
+						.lastName(user.getLastName())
+						.id(user.getId())
+						.profileUrl(user.getProfileUrl())
+						.build())
+				.toList();
+		return toResponseDto;
+	}
+
+	private void _isUserExists(String email) {
+		if (userRepo.existsByEmail(email))
+			throw new AppError(HttpStatus.CONFLICT, "User already exists!");
 	}
 }

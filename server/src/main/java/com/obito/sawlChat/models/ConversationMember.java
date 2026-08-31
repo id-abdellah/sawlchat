@@ -22,11 +22,11 @@ import lombok.NoArgsConstructor;
 @NoArgsConstructor
 @AllArgsConstructor
 // unique constaints so the same user can't join same conversation twice
+@Entity
 @Table(name = "conversation_members", uniqueConstraints = @UniqueConstraint(columnNames = {
 		"conversation_id",
 		"user_id"
 }))
-@Entity
 @Builder
 public class ConversationMember {
 	@Id

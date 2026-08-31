@@ -43,7 +43,6 @@ export default function SigninPage() {
 	const onSubmit: SubmitHandler<FormData> = async (data: FormData) => {
 		try {
 			const res = await Api.post<ApiResponse<SigninResponse>, SigninRequest>("/api/v1/auth/signin", data);
-			if (!res.data.verified) return navigate("/verify-email", { state: { email: data.email } });
 			authStoreLogin(res.data.token!);
 			navigate("/", { replace: true });
 		} catch (error) {
@@ -84,12 +83,13 @@ export default function SigninPage() {
 							<div className="grid gap-2">
 								<div className="flex items-center">
 									<Label htmlFor="password">Password</Label>
-									<a
+									{/* <a
+										
 										href="#"
 										className="ml-auto inline-block text-sm underline-offset-4 hover:underline"
 									>
 										Forgot your password?
-									</a>
+									</a> */}
 								</div>
 								<Input
 									id="password"

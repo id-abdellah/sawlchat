@@ -8,6 +8,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 
 import com.obito.sawlChat.enums.UserRole;
 
+import jakarta.persistence.CascadeType;
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
 import jakarta.persistence.EnumType;
@@ -55,7 +56,8 @@ public class User {
 	@Builder.Default
 	private boolean active = true;
 
-	private String profileUrl;
+	@Builder.Default
+	private String profileUrl = "default-profile.jpg";
 
 	@Column(nullable = false)
 	@Builder.Default
@@ -78,6 +80,6 @@ public class User {
 	@OneToMany(mappedBy = "user")
 	private List<ConversationMember> conversationMembers;
 
-	@OneToMany(mappedBy = "user", fetch = FetchType.LAZY)
+	@OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
 	private List<EmailVerificationOTP> emailVerificationOTPs;
 }
