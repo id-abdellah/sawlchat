@@ -1,5 +1,5 @@
 import { Button } from "@/shared/components/ui/button"
-import { authStoreLogout, useAuthStore } from "@/store/auth.store"
+import { useAuthStore } from "@/store/auth.store"
 import { uiStoreSetDetailPanel, useUIStore } from "@/store/ui.store"
 import { MessageSquareText, Phone } from "lucide-react"
 
@@ -35,8 +35,7 @@ export default function Sidebar({ className }: Props) {
 			</div>
 			<div>
 				<Button
-					// onClick={() => uiStoreSetDetailPanel("settings")}
-					onClick={() => { authStoreLogout(); location.reload() }}
+					onClick={() => uiStoreSetDetailPanel("settings")}
 					data-ischoosed={choosedDetailsPanel == "settings"}
 					className="bg-transparent hover:bg-sidebar-accent cursor-pointer rounded-full data-[ischoosed=true]:bg-sidebar-accent">
 					<img className="rounded-full" src={import.meta.env.VITE_API_URL + user?.profileUrl} />

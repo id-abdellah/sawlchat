@@ -1,7 +1,7 @@
 import { useUIStore } from "@/store/ui.store"
-import ChatHeader from "./ChatHeader";
 import ChatArea from "./ChatArea";
-import ChatInput from "./ChatInput";
+import ChatComposer from "./ChatComposer";
+import ChatHeader from "./ChatHeader";
 
 
 type Props = {
@@ -9,17 +9,20 @@ type Props = {
 }
 
 export default function ChatPanel({ className }: Props) {
-	const choosedChatPanel = useUIStore(s => s.choosedChatPanel)
-
-	if (!choosedChatPanel) return <div>no chat choosed</div>;
+	const conversation = useUIStore(s => s.choosedChatPanel);
 
 	return (
 		<div className={className} >
-			<div className="h-full flex flex-col *:nth-[2]:flex-1 *:nth-[2]:overflow-y-auto">
-				<ChatHeader />
-				<ChatArea />
-				<ChatInput />
-			</div>
+			{
+				!conversation
+					? <div>no chat choosed</div>
+					:
+					<div className="h-full flex flex-col *:nth-[2]:flex-1 *:nth-[2]:overflow-y-auto">
+						<ChatHeader />
+						<ChatArea />
+						<ChatComposer />
+					</div>
+			}
 		</div>
 	)
 }

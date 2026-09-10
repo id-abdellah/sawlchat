@@ -28,7 +28,7 @@ export default function NewChatDialoge() {
 	return (
 		<Dialog>
 			<DialogTrigger asChild>
-				<Button title="new chat" size={"icon"}><MessageSquarePlus /></Button>
+				<Button title="new chat" size={"icon"} className="bg-transparent hover:bg-accent"><MessageSquarePlus /></Button>
 			</DialogTrigger>
 			<DialogContent>
 				<DialogHeader>

@@ -5,8 +5,17 @@ export type AddPrivateConversationRequest = {
 	with: String
 }
 
-export const conversationMemberSchema = userSearchResponseSchema.omit({ id: true }).extend({
-	userId: z.number(),
+export type CreateGroupConversationRequest = {
+	name: string,
+	description: string
+}
+
+export type AddUsersToGroupConversationRequest = {
+	idList: number[],
+	conversationId: number
+}
+
+export const conversationMemberSchema = userSearchResponseSchema.extend({
 	role: z.enum(["OWNER", "ADMIN", "MEMBER"])
 });
 

@@ -1,16 +1,14 @@
 import type { ApiResponse } from "@/dto/ApiResponse";
 import type { Conversation } from "@/dto/ConversationDTOs";
-import { Api } from "@/lib/api"
-import { useQuery } from "@tanstack/react-query"
+import { Api } from "@/lib/api";
+import { useQuery } from "@tanstack/react-query";
 import ConversationComp from "./Conversation";
 
 export default function ConversationsList() {
-
 	const { data, isLoading } = useQuery({
 		queryKey: ["user conversations"],
 		queryFn: () => Api.get<ApiResponse<Conversation[]>>("/api/v1/conversation/all")
 	})
-
 	if (isLoading) return <div>Loading ...</div>;
 
 	if (!data) return <div>something went wrong</div>;

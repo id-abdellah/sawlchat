@@ -1,8 +1,8 @@
 package com.obito.sawlChat.enums;
 
 public enum MessageAttachmentType {
+	AUDIO,
 	IMAGE,
 	VIDEO,
-	DOC,
-	ARCHIVE
+	FILE,
 }

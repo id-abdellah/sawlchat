@@ -1,6 +1,5 @@
-import { Button } from "@/shared/components/ui/button";
-import { EllipsisVertical } from "lucide-react";
 import NewChatDialoge from "./NewChatDialog";
+import Menu from "./Menu";
 
 
 export default function Header() {
@@ -9,9 +8,9 @@ export default function Header() {
 			<div>
 				<h1 className="text-primary text-2xl font-black">Sawl Chat</h1>
 			</div>
-			<div className="*:bg-transparent *:hover:bg-accent">
+			<div>
 				<NewChatDialoge />
-				<Button size={"icon"}><EllipsisVertical /></Button>
+				<Menu />
 			</div>
 		</div>
 	)

@@ -14,7 +14,13 @@ export const useUIStore = create<UIStore>()(
 		choosedChatPanel: null,
 		choosedDetailsPanel: "conversations",
 		theme: "dark"
-	})), { name: "user-ui-state" })
+	})), {
+		name: "user-ui-state",
+		partialize: (state) => ({
+			choosedDetailsPanel: state.choosedDetailsPanel,
+			theme: state.theme
+		})
+	})
 );
 
 

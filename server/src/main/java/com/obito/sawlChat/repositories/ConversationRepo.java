@@ -21,5 +21,4 @@ public interface ConversationRepo extends JpaRepository<Conversation, Long> {
 			where cm.user.id = :userId
 			""")
 	public List<Conversation> findUserConversations(@Param("userId") Long userId);
-
 }
