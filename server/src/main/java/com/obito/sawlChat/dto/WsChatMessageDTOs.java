@@ -6,6 +6,7 @@ import java.util.List;
 import com.obito.sawlChat.dto.users.UserSearchResponse;
 import com.obito.sawlChat.enums.MessageAttachmentType;
 import com.obito.sawlChat.enums.MessageType;
+import com.obito.sawlChat.enums.WsEventType;
 
 import lombok.Builder;
 
@@ -42,4 +43,9 @@ public class WsChatMessageDTOs {
 			Instant lastUpdatedAt) {
 	}
 
+	@Builder
+	public record WsEvent<T>(
+			WsEventType type,
+			T payload) {
+	}
 }

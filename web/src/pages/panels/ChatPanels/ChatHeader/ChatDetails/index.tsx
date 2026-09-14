@@ -24,7 +24,7 @@ export default function ChatDetails({ open, onOpenChange }: Props) {
 				<div className="">
 					<div className="space-y-4">
 						<div className="*:size-20 *:rounded-full *:mx-auto">
-							<img src={API_URL + "/uploads/profiles/" + (conversation.type == "PRIVATE" ? ous().profileUrl : conversation.profileUrl)} alt="" />
+							<img src={API_URL + (conversation.type == "PRIVATE" ? ous().profileUrl : conversation.profileUrl)} alt="" />
 						</div>
 						{
 							conversation.type == "PRIVATE"

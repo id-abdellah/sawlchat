@@ -1,4 +1,4 @@
-import type { WsChatMessageResponse } from "@/dto/WsChatMessage";
+import type { WsChatMessageResponse } from "@/dto/WsChatMessageDTOs";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 

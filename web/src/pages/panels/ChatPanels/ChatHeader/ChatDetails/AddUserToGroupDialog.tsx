@@ -1,3 +1,4 @@
+import { API_URL } from "@/constants";
 import type { ApiResponse } from "@/dto/ApiResponse";
 import type { AddUsersToGroupConversationRequest } from "@/dto/ConversationDTOs";
 import type { UserSearchResponse } from "@/dto/UserSearchResponse";
@@ -68,11 +69,12 @@ export default function AddUserToGroupDialog() {
 								? apiResponse.data.map(user => {
 									return (
 										<div
+											key={user.id}
 											onClick={() => mutate(user.id)}
 											className="*:select-none flex items-center justify-between mt-4 cursor-pointer hover:bg-accent p-2 rounded-lg">
 											<div className="flex items-center gap-3">
 												<div className="w-8 rounded-full overflow-hidden">
-													<img src={`${import.meta.env.VITE_API_URL}/uploads/profiles/${user.profileUrl}`} />
+													<img src={`${API_URL}${user.profileUrl}`} />
 												</div>
 												<div>
 													<p className="font-medium">{user.firstName} {user.lastName}</p>

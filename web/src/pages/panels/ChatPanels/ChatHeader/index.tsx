@@ -29,8 +29,8 @@ export default function ChatHeader() {
 				<div className="size-8 *:rounded-full">
 					{
 						conversation.type == "PRIVATE"
-							? <img src={API_URL + "/uploads/profiles/" + otherUserHandler().profileUrl} alt="" />
-							: <img src={API_URL + "/uploads/profiles/" + conversation.profileUrl} alt="" />
+							? <img src={API_URL + otherUserHandler().profileUrl} alt="" />
+							: <img src={API_URL + conversation.profileUrl} alt="" />
 					}
 				</div>
 				<div>

@@ -1,6 +1,8 @@
+import { API_URL } from "@/constants"
 import { Button } from "@/shared/components/ui/button"
 import { useAuthStore } from "@/store/auth.store"
 import { uiStoreSetDetailPanel, useUIStore } from "@/store/ui.store"
+import { fullName } from "@/utils/utils"
 import { MessageSquareText, Phone } from "lucide-react"
 
 
@@ -10,7 +12,7 @@ type Props = {
 
 export default function Sidebar({ className }: Props) {
 
-	const user = useAuthStore(s => s.user)
+	const user = useAuthStore(s => s.user!)
 	const choosedDetailsPanel = useUIStore(s => s.choosedDetailsPanel)
 
 	return <div className={className}>
@@ -33,12 +35,12 @@ export default function Sidebar({ className }: Props) {
 					</Button>
 				</div>
 			</div>
-			<div>
+			<div title={fullName(user.firstName, user.lastName)}>
 				<Button
 					onClick={() => uiStoreSetDetailPanel("settings")}
 					data-ischoosed={choosedDetailsPanel == "settings"}
-					className="bg-transparent hover:bg-sidebar-accent cursor-pointer rounded-full data-[ischoosed=true]:bg-sidebar-accent">
-					<img className="rounded-full" src={import.meta.env.VITE_API_URL + user?.profileUrl} />
+					className="bg-transparent p-1 hover:bg-sidebar-accent cursor-pointer data-[ischoosed=true]:bg-sidebar-accent">
+					<img className="rounded-md" src={API_URL + user.profileUrl} />
 				</Button>
 			</div>
 		</div>

@@ -12,9 +12,11 @@ import com.obito.sawlChat.dto.ConversationDTOs.ConversationResponse;
 import com.obito.sawlChat.dto.ConversationDTOs.CreateGroupConversationRequest;
 import com.obito.sawlChat.dto.WsChatMessageDTOs.WsChatMessageAttachment;
 import com.obito.sawlChat.dto.WsChatMessageDTOs.WsChatMessageResponse;
+import com.obito.sawlChat.dto.WsChatMessageDTOs.WsEvent;
 import com.obito.sawlChat.dto.users.UserSearchResponse;
 import com.obito.sawlChat.enums.ConversationMemberRole;
 import com.obito.sawlChat.enums.ConversationType;
+import com.obito.sawlChat.enums.WsEventType;
 import com.obito.sawlChat.errors.AppError;
 import com.obito.sawlChat.models.Conversation;
 import com.obito.sawlChat.models.ConversationMember;
@@ -24,6 +26,7 @@ import com.obito.sawlChat.repositories.ConversationMemberRepo;
 import com.obito.sawlChat.repositories.ConversationRepo;
 import com.obito.sawlChat.repositories.MessageRepo;
 import com.obito.sawlChat.repositories.UserRepo;
+import com.obito.sawlChat.websocket.WebSocketService;
 
 import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
@@ -34,6 +37,7 @@ public class ConversationService {
 	private final ConversationRepo conversationRepo;
 	private final ConversationMemberRepo conversationMemberRepo;
 	private final CurrentUserService currentUserService;
+	private final WebSocketService webSocketService;
 	private final UserRepo userRepo;
 	private final MessageRepo messageRepo;
 
@@ -71,7 +75,7 @@ public class ConversationService {
 		Conversation groupConversation = Conversation.builder()
 				.name(body.name())
 				.description(body.description())
-				.profileUrl("group-default.png")
+				.profileUrl("/uploads/profiles/group-default.png")
 				.type(ConversationType.GROUP)
 				.build();
 
@@ -171,5 +175,13 @@ public class ConversationService {
 				}).toList();
 
 		conversationMemberRepo.saveAll(conversationMembers);
+
+		usersToAdd.stream().forEach(user -> {
+			webSocketService.sendUserNotification(
+					user.getEmail(),
+					WsEvent.<Void>builder()
+							.type(WsEventType.NOTIFICATION_CONVERSATION_ADDED)
+							.payload(null).build());
+		});
 	}
 }

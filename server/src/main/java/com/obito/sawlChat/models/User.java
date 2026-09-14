@@ -57,7 +57,7 @@ public class User {
 	private boolean active = true;
 
 	@Builder.Default
-	private String profileUrl = "default-profile.jpg";
+	private String profileUrl = "/uploads/profiles/default-profile.jpg";
 
 	@Column(nullable = false)
 	@Builder.Default

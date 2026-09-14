@@ -16,6 +16,13 @@ import lombok.Builder;
 
 public class ConversationDTOs {
 
+	public record CreateConversation(
+			ConversationType type,
+			List<Long> membersId,
+			@NotBlank @Size(min = 3) String name,
+			@Nullable @Size(max = 255) String description) {
+	}
+
 	public record AddPrivateConversationRequest(@NotBlank @Email String with) {
 	}
 

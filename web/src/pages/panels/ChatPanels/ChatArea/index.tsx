@@ -1,5 +1,5 @@
 import type { ApiResponse } from "@/dto/ApiResponse";
-import type { WsChatMessageResponse } from "@/dto/WsChatMessage";
+import type { WsChatMessageResponse } from "@/dto/WsChatMessageDTOs";
 import { Api } from "@/lib/api";
 import { subscribeToConversation } from "@/lib/stompClient";
 import { addMessage, loadMessages, useMessagesStore } from "@/store/messages.store";
@@ -50,7 +50,7 @@ export default function ChatArea() {
 		const subscription = subscribeToConversation(
 			choosedChatPanel.id,
 			(message) => {
-				addMessage(message);
+				addMessage(message.payload);
 			}
 		);
 		return () => subscription.unsubscribe();

@@ -1,12 +1,13 @@
 package com.obito.sawlChat.websocket;
 
 import org.springframework.messaging.handler.annotation.MessageMapping;
-import org.springframework.messaging.simp.SimpMessagingTemplate;
 import org.springframework.stereotype.Controller;
 
 import com.obito.sawlChat.dto.WsChatMessageDTOs;
 import com.obito.sawlChat.dto.WsChatMessageDTOs.WsChatMessageRequest;
 import com.obito.sawlChat.dto.WsChatMessageDTOs.WsChatMessageResponse;
+import com.obito.sawlChat.dto.WsChatMessageDTOs.WsEvent;
+import com.obito.sawlChat.enums.WsEventType;
 import com.obito.sawlChat.models.Conversation;
 import com.obito.sawlChat.models.Message;
 import com.obito.sawlChat.models.User;
@@ -19,10 +20,10 @@ import lombok.RequiredArgsConstructor;
 @Controller
 @RequiredArgsConstructor
 public class ChatController {
-	private final SimpMessagingTemplate messagingTemplate;
 	private final UserRepo userRepo;
 	private final ConversationRepo conversationRepo;
 	private final MessageRepo messageRepo;
+	private final WebSocketService webSocketService;
 
 	@MessageMapping("/chat")
 	public void sendMessage(WsChatMessageRequest messageRequest) {
@@ -53,7 +54,37 @@ public class ChatController {
 				.isEdited(savedMessage.isEdited())
 				.build();
 
-		messagingTemplate.convertAndSend("/topic/conversation/" + messageRequest.conversationId(), messageResponse);
-		messagingTemplate.convertAndSendToUser(messageRequest.receiver().email(), "/queue/messages", messageResponse);
+		webSocketService.sendConversationMessage(
+				messageRequest.conversationId(),
+				WsEvent
+						.<WsChatMessageResponse>builder()
+						.type(WsEventType.MESSAGE)
+						.payload(messageResponse)
+						.build());
+
+		webSocketService.sendUserNotification(
+				messageRequest.receiver().email(),
+				WsEvent
+						.<WsChatMessageResponse>builder()
+						.type(WsEventType.NOTIFICATION_MESSAGE_ARRIVED)
+						.payload(messageResponse)
+						.build());
+
+		// messagingTemplate.convertAndSend(
+		// "/topic/conversation/" + messageRequest.conversationId() + "/messages",
+		// WsEvent
+		// .<WsChatMessageResponse>builder()
+		// .type(WsEventType.MESSAGE)
+		// .payload(messageResponse)
+		// .build());
+
+		// messagingTemplate.convertAndSendToUser(
+		// messageRequest.receiver().email(),
+		// "/queue/notifications",
+		// WsEvent
+		// .<WsChatMessageResponse>builder()
+		// .type(WsEventType.NOTIFICATION_MESSAGE_ARRIVED)
+		// .payload(messageResponse)
+		// .build());
 	}
 }

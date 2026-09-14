@@ -31,13 +31,17 @@ export default function GroupChatMembers() {
 								<div className="flex items-center gap-2">
 									<img
 										className="size-8 rounded-full"
-										src={API_URL + "/uploads/profiles/" + member.profileUrl}
+										src={API_URL + member.profileUrl}
 										alt="" />
 									<div>{member.firstName} {member.lastName}</div>
 								</div>
-								<div className="bg-primary text-black font-medium text-[10px] p-1 rounded-md">
-									{"Group " + capitalize(member.role.toLowerCase())}
-								</div>
+								{
+									(member.role == "OWNER" || member.role == "ADMIN")
+									&&
+									<div className="bg-primary text-black font-medium text-[10px] p-1 rounded-md">
+										{"Group " + capitalize(member.role.toLowerCase())}
+									</div>
+								}
 							</div>
 						)
 					})

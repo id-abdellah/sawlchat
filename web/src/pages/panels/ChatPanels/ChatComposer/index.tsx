@@ -1,4 +1,4 @@
-import type { WsChatMessageRequest } from "@/dto/WsChatMessage";
+import type { WsChatMessageRequest } from "@/dto/WsChatMessageDTOs";
 import { sendMessage } from "@/lib/stompClient";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
@@ -33,13 +33,17 @@ export default function ChatComposer() {
 
 	return <div className="p-2">
 		<div className="flex items-center gap-2 bg-sidebar p-2 rounded-md [&_button]:cursor-pointer">
+
 			<Button size={"icon-sm"} className="bg-transparent hover:bg-accent"><Paperclip /></Button>
+
 			<EmojiPicker handleEmojiClick={handleEmojiClick} />
+
 			<Input
 				placeholder="type a message ..."
 				className="bg-transparent border-none focus:ring-1!"
 				onChange={(e) => setInputValue(e.target.value)}
 				value={inputValue} />
+
 			<Button
 				size={"icon-sm"}
 				className="bg-primary"

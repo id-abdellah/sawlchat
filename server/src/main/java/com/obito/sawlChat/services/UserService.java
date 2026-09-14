@@ -1,6 +1,8 @@
 package com.obito.sawlChat.services;
 
+import java.io.IOException;
 import java.util.List;
+import java.util.Set;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.security.authentication.AuthenticationManager;
@@ -9,6 +11,7 @@ import org.springframework.security.core.Authentication;
 import org.springframework.security.core.userdetails.UserDetails;
 import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.stereotype.Service;
+import org.springframework.web.multipart.MultipartFile;
 
 import com.obito.sawlChat.dto.auth.SigninRequest;
 import com.obito.sawlChat.dto.auth.SigninResponse;
@@ -17,6 +20,7 @@ import com.obito.sawlChat.dto.auth.VerifyEmailRequest;
 import com.obito.sawlChat.dto.auth.VerifyEmailResponse;
 import com.obito.sawlChat.dto.users.MeResponse;
 import com.obito.sawlChat.dto.users.UserSearchResponse;
+import com.obito.sawlChat.enums.FileCategory;
 import com.obito.sawlChat.enums.UserRole;
 import com.obito.sawlChat.errors.AppError;
 import com.obito.sawlChat.models.User;
@@ -31,12 +35,11 @@ import lombok.RequiredArgsConstructor;
 public class UserService {
 	private final UserRepo userRepo;
 	private final OtpService otpService;
-
 	private final CurrentUserService currentUserService;
-
 	private final PasswordEncoder passwordEncoder;
 	private final JwtUtil jwtUtil;
 	private final AuthenticationManager authenticationManager;
+	private final FileStorageService fileStorageService;
 
 	public void createUser(SignupRequest signupRequest) {
 
@@ -86,7 +89,7 @@ public class UserService {
 				.lastName(user.getLastName())
 				.email(user.getEmail())
 				.isEmailVerified(user.isEmailVerified())
-				.profileUrl("/uploads/profiles/" + user.getProfileUrl())
+				.profileUrl(user.getProfileUrl())
 				.role(user.getRole())
 				.build();
 		return userResponse;
@@ -104,6 +107,19 @@ public class UserService {
 						.build())
 				.toList();
 		return toResponseDto;
+	}
+
+	@Transactional
+	public String updateUserProfileImage(MultipartFile file) throws IOException {
+		String contentType = file.getContentType();
+		if (contentType == null ||
+				!Set.of("image/jpeg", "image/png", "image/webp").contains(contentType)) {
+			throw new AppError(HttpStatus.BAD_REQUEST, "File type is not supported!");
+		}
+		User user = userRepo.findByEmail(currentUserService.getEmail()).orElseThrow();
+		String newProfileImgPath = fileStorageService.save(file, FileCategory.PROFILE_IMAGE, user.getId());
+		user.setProfileUrl(newProfileImgPath);
+		return newProfileImgPath;
 	}
 
 	private void _isUserExists(String email) {

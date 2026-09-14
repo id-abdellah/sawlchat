@@ -25,6 +25,13 @@ export const wsChatMessageResponseSchema = wsChatMessageSchema.extend({
 	lastUpdatedAt: z.iso.datetime()
 })
 
+export type WsMessageWrapperTypes = "MESSAGE" | "NOTIFICATION_CONVERSATION_ADDED" | "NOTIFICATION_MESSAGE_ARRIVED"
+
+export type WsMessageWrapper<T> = {
+	type: WsMessageWrapperTypes,
+	payload: T
+}
+
 export type WsChatMessageAttachement = z.infer<typeof wsChatMessageAttachementSchema>
 export type WsChatMessageRequest = z.infer<typeof wsChatMessageSchema>;
 export type WsChatMessageResponse = z.infer<typeof wsChatMessageResponseSchema>

@@ -1,6 +1,6 @@
 import { API_URL } from "@/constants"
 import type { MeResponse } from "@/dto/MeResponse"
-import type { WsChatMessageResponse } from "@/dto/WsChatMessage"
+import type { WsChatMessageResponse } from "@/dto/WsChatMessageDTOs"
 import { useAuthStore } from "@/store/auth.store"
 import { useUIStore } from "@/store/ui.store"
 
@@ -32,13 +32,14 @@ export default function MessageBox({ msg }: Props) {
 				<div>
 					<img
 						className="size-5 rounded-full"
-						src={API_URL + "/uploads/profiles/" + msg.sender.profileUrl}
+						src={API_URL + msg.sender.profileUrl}
 						alt="" />
 				</div>
 			}
 			<div
 				className="
-				p-2
+				py-1
+				px-2
 				text-sm
 				rounded-md
 				group-data-[ismine=false]:bg-accent
