@@ -7,8 +7,6 @@ import com.obito.sawlChat.enums.ConversationMemberRole;
 import com.obito.sawlChat.enums.ConversationType;
 
 import jakarta.annotation.Nullable;
-import jakarta.validation.constraints.Email;
-import jakarta.validation.constraints.NotBlank;
 import jakarta.validation.constraints.NotEmpty;
 import jakarta.validation.constraints.NotNull;
 import jakarta.validation.constraints.Size;
@@ -16,18 +14,10 @@ import lombok.Builder;
 
 public class ConversationDTOs {
 
-	public record CreateConversation(
+	public record CreateConversationRequest(
 			ConversationType type,
-			List<Long> membersId,
-			@NotBlank @Size(min = 3) String name,
-			@Nullable @Size(max = 255) String description) {
-	}
-
-	public record AddPrivateConversationRequest(@NotBlank @Email String with) {
-	}
-
-	public record CreateGroupConversationRequest(
-			@NotBlank @Size(min = 3) String name,
+			List<Long> usersId,
+			@Nullable @Size(min = 3) String name,
 			@Nullable @Size(max = 255) String description) {
 	}
 

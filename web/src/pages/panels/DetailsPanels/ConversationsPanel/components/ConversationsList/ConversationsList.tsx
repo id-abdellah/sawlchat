@@ -7,7 +7,7 @@ import ConversationComp from "./Conversation";
 export default function ConversationsList() {
 	const { data, isLoading } = useQuery({
 		queryKey: ["user conversations"],
-		queryFn: () => Api.get<ApiResponse<Conversation[]>>("/api/v1/conversation/all")
+		queryFn: () => Api.get<ApiResponse<Conversation[]>>("/api/v1/conversation")
 	})
 	if (isLoading) return <div>Loading ...</div>;
 

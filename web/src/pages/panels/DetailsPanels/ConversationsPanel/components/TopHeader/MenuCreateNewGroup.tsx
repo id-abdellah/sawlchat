@@ -1,5 +1,5 @@
 import type { ApiResponse } from "@/dto/ApiResponse";
-import type { CreateGroupConversationRequest } from "@/dto/ConversationDTOs";
+import type { CreateConversationRequest } from "@/dto/ConversationDTOs";
 import { Api } from "@/lib/api";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
@@ -22,11 +22,13 @@ export default function MenuCreateNewGroupDialog({ open, onOpenChange }: Props) 
 
 	const { mutate, isPending } = useMutation({
 		mutationFn: () => {
-			const body: CreateGroupConversationRequest = {
+			const body: CreateConversationRequest = {
 				name: groupName,
-				description: groupDescription
+				description: groupDescription,
+				type: "GROUP",
+				usersId: []
 			}
-			return Api.post<ApiResponse<void>, CreateGroupConversationRequest>("/api/v1/conversation/group", body);
+			return Api.post<ApiResponse<void>, CreateConversationRequest>("/api/v1/conversation", body);
 		},
 		onSuccess: () => {
 			toast.success("Group has been created!");

@@ -1,15 +1,15 @@
 package com.obito.sawlChat.services;
 
 import java.util.List;
+import java.util.stream.Stream;
 
 import org.springframework.http.HttpStatus;
 import org.springframework.stereotype.Service;
 
-import com.obito.sawlChat.dto.ConversationDTOs.AddPrivateConversationRequest;
 import com.obito.sawlChat.dto.ConversationDTOs.AddUsersToGroupConversationRequest;
 import com.obito.sawlChat.dto.ConversationDTOs.ConversationMemberResponse;
 import com.obito.sawlChat.dto.ConversationDTOs.ConversationResponse;
-import com.obito.sawlChat.dto.ConversationDTOs.CreateGroupConversationRequest;
+import com.obito.sawlChat.dto.ConversationDTOs.CreateConversationRequest;
 import com.obito.sawlChat.dto.WsChatMessageDTOs.WsChatMessageAttachment;
 import com.obito.sawlChat.dto.WsChatMessageDTOs.WsChatMessageResponse;
 import com.obito.sawlChat.dto.WsChatMessageDTOs.WsEvent;
@@ -42,52 +42,41 @@ public class ConversationService {
 	private final MessageRepo messageRepo;
 
 	@Transactional
-	public void addPrivateConversation(AddPrivateConversationRequest body) {
-
-		User user1 = userRepo.findByEmail(currentUserService.getEmail()).orElseThrow();
-		User user2 = userRepo.findByEmail(body.with()).orElseThrow();
+	public void createConversation(CreateConversationRequest body) {
+		User creator = userRepo.findByEmail(currentUserService.getEmail()).orElseThrow();
+		List<User> withUsers = userRepo.findByIdIn(body.usersId());
+		if (withUsers.isEmpty() && body.type() == ConversationType.PRIVATE)
+			throw new AppError(HttpStatus.BAD_REQUEST, "No user found to create conversation with!");
 
 		Conversation conversation = Conversation.builder()
-				.type(ConversationType.PRIVATE)
-				.build();
-
-		conversationRepo.save(conversation);
-
-		ConversationMember member1 = ConversationMember.builder()
-				.conversation(conversation)
-				.user(user1)
-				.role(ConversationMemberRole.MEMEBER)
-				.build();
-
-		ConversationMember member2 = ConversationMember.builder()
-				.conversation(conversation)
-				.user(user2)
-				.role(ConversationMemberRole.MEMEBER)
-				.build();
-
-		conversationMemberRepo.saveAll(List.of(member1, member2));
-	}
-
-	@Transactional
-	public void createGroupConversation(CreateGroupConversationRequest body) {
-		User owner = userRepo.findByEmail(currentUserService.getEmail()).orElseThrow();
-
-		Conversation groupConversation = Conversation.builder()
 				.name(body.name())
 				.description(body.description())
-				.profileUrl("/uploads/profiles/group-default.png")
-				.type(ConversationType.GROUP)
+				.type(body.type())
+				.profileUrl(body.type() == ConversationType.GROUP ? "/uploads/profiles/group-default.png" : null)
 				.build();
 
-		Conversation savedConversation = conversationRepo.save(groupConversation);
+		Conversation savedConversation = conversationRepo.save(conversation);
 
-		ConversationMember ownerMember = ConversationMember.builder()
-				.conversation(savedConversation)
-				.user(owner)
-				.role(ConversationMemberRole.OWNER)
-				.build();
+		List<ConversationMember> members = Stream
+				.concat(Stream.of(creator), withUsers.stream())
+				.map(user -> ConversationMember
+						.builder()
+						.conversation(savedConversation)
+						.user(user)
+						.role(
+								user.getId().equals(creator.getId())
+										&& conversation.getType() == ConversationType.GROUP
+												? ConversationMemberRole.OWNER
+												: ConversationMemberRole.MEMBER)
+						.build())
+				.toList();
 
-		conversationMemberRepo.save(ownerMember);
+		conversationMemberRepo.saveAll(members);
+
+		withUsers.stream().forEach(user -> webSocketService
+				.sendUserNotification(
+						user.getEmail(),
+						new WsEvent<Void>(WsEventType.NOTIFICATION_CONVERSATION_ADDED, null)));
 	}
 
 	public List<ConversationResponse> getUserConversations() {
@@ -153,11 +142,6 @@ public class ConversationService {
 	}
 
 	@Transactional
-	public void deleteConversation(Long conversationId) {
-		conversationRepo.deleteById(conversationId);
-	}
-
-	@Transactional
 	public void addUsersToGroupConversation(AddUsersToGroupConversationRequest body) {
 		List<User> usersToAdd = userRepo.findByIdIn(body.idList());
 		Conversation groupConversation = conversationRepo.findById(body.conversationId()).orElseThrow();
@@ -169,14 +153,14 @@ public class ConversationService {
 					ConversationMember member = ConversationMember.builder()
 							.user(user)
 							.conversation(groupConversation)
-							.role(ConversationMemberRole.MEMEBER)
+							.role(ConversationMemberRole.MEMBER)
 							.build();
 					return member;
 				}).toList();
 
 		conversationMemberRepo.saveAll(conversationMembers);
 
-		usersToAdd.stream().forEach(user -> {
+		usersToAdd.forEach(user -> {
 			webSocketService.sendUserNotification(
 					user.getEmail(),
 					WsEvent.<Void>builder()

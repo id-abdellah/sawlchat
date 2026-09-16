@@ -37,11 +37,12 @@ public class SecurityConfig {
 				.exceptionHandling(e -> e.authenticationEntryPoint(unauthorizedHandler))
 				.sessionManagement(s -> s.sessionCreationPolicy(SessionCreationPolicy.STATELESS))
 				.authorizeHttpRequests(auth -> auth
-						.requestMatchers("/api/v1/auth/**")
-						.permitAll()
-						.requestMatchers("/ws/**")
-						.permitAll()
-						.requestMatchers("/uploads/profiles/**")
+						.requestMatchers(
+								"/api/v1/auth/**",
+								"/ws/**",
+								"/uploads/profiles/**",
+								"/swagger-ui/**",
+								"/v3/api-docs/**")
 						.permitAll()
 						.requestMatchers(HttpMethod.OPTIONS, "/**")
 						.permitAll()

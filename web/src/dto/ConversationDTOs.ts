@@ -1,14 +1,6 @@
 import z from "zod"
 import { userSearchResponseSchema } from "./UserSearchResponse"
 
-export type AddPrivateConversationRequest = {
-	with: String
-}
-
-export type CreateGroupConversationRequest = {
-	name: string,
-	description: string
-}
 
 export type AddUsersToGroupConversationRequest = {
 	idList: number[],
@@ -32,3 +24,11 @@ export const conversationSchema = z.object({
 
 export type ConversationMember = z.infer<typeof conversationMemberSchema>;
 export type Conversation = z.infer<typeof conversationSchema>;
+
+
+export type CreateConversationRequest = {
+	type: Conversation["type"],
+	usersId: number[],
+	name: string | null,
+	description: string | null
+}

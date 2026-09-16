@@ -1,9 +1,9 @@
 import type { ApiResponse } from "@/dto/ApiResponse";
-import type { AddPrivateConversationRequest } from "@/dto/ConversationDTOs";
+import type { CreateConversationRequest } from "@/dto/ConversationDTOs";
 import type { UserSearchResponse } from "@/dto/UserSearchResponse"
 import { Api } from "@/lib/api";
 import { useAuthStore } from "@/store/auth.store"
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader } from "lucide-react";
 import { toast } from "sonner";
 
@@ -14,11 +14,23 @@ type Props = {
 export default function FoundUser({ foundUser }: Props) {
 
 	const currentUser = useAuthStore(s => s.user);
+	const queryClient = useQueryClient();
 
 	const { mutate, isPending } = useMutation({
-		mutationFn: () => Api.post<ApiResponse<void>, AddPrivateConversationRequest>("/api/v1/conversation/private", { with: foundUser.email }),
+		mutationFn: () => {
+			const body: CreateConversationRequest = {
+				description: null,
+				name: null,
+				type: "PRIVATE",
+				usersId: [foundUser.id]
+			}
+			return Api.post<ApiResponse<void>, CreateConversationRequest>("/api/v1/conversation", body)
+		},
 		onSuccess: () => {
-			toast.success("Conversation added")
+			toast.success("Conversation added");
+			queryClient.invalidateQueries({
+				queryKey: ["user conversations"]
+			})
 		},
 		onError: (error) => {
 			toast.error(error.message)
