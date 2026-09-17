@@ -41,6 +41,8 @@ public class UserService {
 	private final AuthenticationManager authenticationManager;
 	private final FileStorageService fileStorageService;
 
+	private final int profileImageMaximumSize = 1 * 1024 * 1024; // 1MB
+
 	public void createUser(SignupRequest signupRequest) {
 
 		_isUserExists(signupRequest.email());
@@ -116,6 +118,8 @@ public class UserService {
 				!Set.of("image/jpeg", "image/png", "image/webp").contains(contentType)) {
 			throw new AppError(HttpStatus.BAD_REQUEST, "File type is not supported!");
 		}
+		if (file.getSize() > profileImageMaximumSize)
+			throw new AppError(HttpStatus.BAD_REQUEST, "File is too large!");
 		User user = userRepo.findByEmail(currentUserService.getEmail()).orElseThrow();
 		String newProfileImgPath = fileStorageService.save(file, FileCategory.PROFILE_IMAGE, user.getId());
 		user.setProfileUrl(newProfileImgPath);

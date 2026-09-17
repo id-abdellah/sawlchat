@@ -12,4 +12,5 @@ public interface ConversationMemberRepo extends JpaRepository<ConversationMember
 
 	public List<ConversationMember> findAllByUserId(Long userId);
 
+	public boolean existsByConversationIdAndUserEmail(Long conversationId, String userEmail);
 }

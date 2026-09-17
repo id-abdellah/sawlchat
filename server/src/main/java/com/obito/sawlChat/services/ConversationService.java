@@ -109,6 +109,10 @@ public class ConversationService {
 	}
 
 	public List<WsChatMessageResponse> getConversationMessages(Long conversationId) {
+		boolean isMember = conversationMemberRepo.existsByConversationIdAndUserEmail(conversationId,
+				currentUserService.getEmail());
+		if (!isMember)
+			throw new AppError(HttpStatus.FORBIDDEN, "Forbidden");
 		List<Message> messages = messageRepo.findMessagesRelatedToConversation(conversationId);
 		List<WsChatMessageResponse> wsChatMessageResponse = messages
 				.stream()
@@ -168,4 +172,5 @@ public class ConversationService {
 							.payload(null).build());
 		});
 	}
+
 }

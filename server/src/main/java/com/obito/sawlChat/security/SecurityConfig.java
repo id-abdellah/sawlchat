@@ -18,6 +18,8 @@ import org.springframework.web.cors.CorsConfiguration;
 import org.springframework.web.cors.CorsConfigurationSource;
 import org.springframework.web.cors.UrlBasedCorsConfigurationSource;
 
+import com.obito.sawlChat.ratelimit.RateLimitFilter;
+
 import lombok.RequiredArgsConstructor;
 
 @Configuration
@@ -27,6 +29,7 @@ public class SecurityConfig {
 
 	private final AuthEntryPointJwt unauthorizedHandler; // to handle unauthorized requests
 	private final JwtAuthFilter jwtAuthFilter;
+	private final RateLimitFilter rateLimitFilter;
 
 	@Bean
 	public SecurityFilterChain securityFilterChain(HttpSecurity http) throws Exception {
@@ -49,8 +52,8 @@ public class SecurityConfig {
 						.anyRequest()
 						.authenticated());
 
-		// add our jwt filter (injected bean) before the UsernamePasswordAuthFilter
 		http.addFilterBefore(jwtAuthFilter, UsernamePasswordAuthenticationFilter.class);
+		http.addFilterAfter(rateLimitFilter, JwtAuthFilter.class);
 		return http.build();
 	}
 
