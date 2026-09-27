@@ -1,32 +1,24 @@
+import type { MeResponse } from "@/api/generated"
 import { API_URL } from "@/constants"
-import type { MeResponse } from "@/dto/MeResponse"
-import type { WsChatMessageResponse } from "@/dto/WsChatMessageDTOs"
+import type { MessageResponse } from "@/dto/WsChatMessageDTOs"
 import { useAuthStore } from "@/store/auth.store"
 import { useUIStore } from "@/store/ui.store"
 
 
 type Props = {
-	msg: WsChatMessageResponse
+	msg: MessageResponse
 }
 
 export default function MessageBox({ msg }: Props) {
-	const currentUser = useAuthStore(s => s.user!)
-	const conversation = useUIStore(s => s.choosedChatPanel!)
+	const currentUser = useAuthStore(s => s.user!);
+	const conversation = useUIStore(s => s.choosedChatPanel!);
 	const isMsgMine = isMsgBelongsToMe(currentUser, msg.sender);
 
 	return (
 		<div
 			data-ismine={isMsgMine}
-			className="
-				group
-				w-fit 
-				max-w-[40%] 
-				data-[ismine=true]:ml-auto
-				flex
-				gap-1
-				data-[ismine=true]:flex-row-reverse
-			"
-		>
+			className="group w-fit max-w-[40%] data-[ismine=true]:ml-auto flex gap-1 data-[ismine=true]:flex-row-reverse">
+
 			{
 				conversation.type == "GROUP" &&
 				<div>
@@ -36,16 +28,9 @@ export default function MessageBox({ msg }: Props) {
 						alt="" />
 				</div>
 			}
+
 			<div
-				className="
-				py-1
-				px-2
-				text-sm
-				rounded-md
-				group-data-[ismine=false]:bg-accent
-				group-data-[ismine=true]:text-primary-foreground
-				group-data-[ismine=true]:bg-primary 
-				"
+				className="py-1 px-2 text-sm rounded-md group-data-[ismine=false]:bg-accent group-data-[ismine=true]:text-primary-foreground group-data-[ismine=true]:bg-primary"
 			>
 				{msg.content}
 			</div>
@@ -54,6 +39,6 @@ export default function MessageBox({ msg }: Props) {
 }
 
 
-export function isMsgBelongsToMe(currentUser: MeResponse, msgSender: WsChatMessageResponse["sender"]): boolean {
+export function isMsgBelongsToMe(currentUser: MeResponse, msgSender: MessageResponse["sender"]): boolean {
 	return currentUser.email === msgSender.email;
 }

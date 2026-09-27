@@ -1,6 +1,5 @@
 import type { ApiResponse } from "@/dto/ApiResponse";
-import type { UserSearchResponse } from "@/dto/UserSearchResponse";
-import { Api } from "@/lib/api";
+import { Api } from "@/api/api";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogHeader, DialogTitle, DialogTrigger } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
@@ -9,6 +8,7 @@ import { Loader, MessageSquarePlus } from "lucide-react";
 import { useState } from "react";
 import z from "zod";
 import FoundUser from "./NewChatDialogFoundUser";
+import type { UserSummaryResponse } from "@/api/generated";
 
 
 export default function NewChatDialoge() {
@@ -20,7 +20,7 @@ export default function NewChatDialoge() {
 	}
 
 	const { data: apiResponse, isLoading } = useQuery({
-		queryFn: () => Api.get<ApiResponse<UserSearchResponse[]>>(`/api/v1/user/search?email=${emailSearch}`),
+		queryFn: () => Api.get<ApiResponse<UserSummaryResponse[]>>(`/api/v1/user/search?email=${emailSearch}`),
 		queryKey: ["user search", emailSearch],
 		enabled: isValidEmail(emailSearch)
 	});

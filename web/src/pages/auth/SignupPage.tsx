@@ -3,7 +3,7 @@ import {
 	SignupRequestSchema,
 	type SignupRequest,
 } from "@/dto/auth/SignupRequest";
-import { Api } from "@/lib/api";
+import { Api } from "@/api/api";
 import { Button } from "@/shared/components/ui/button";
 import {
 	Card,

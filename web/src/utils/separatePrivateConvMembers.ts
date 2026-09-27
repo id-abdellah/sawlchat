@@ -1,10 +1,9 @@
-import type { Conversation, ConversationMember } from "@/dto/ConversationDTOs";
-import type { MeResponse } from "@/dto/MeResponse";
+import type { ConversationMemberResponse, ConversationResponse, MeResponse } from "@/api/generated";
 
-export default function separatePrivateConvMembers(choosedChatPanel: Conversation, currentUser: MeResponse) {
+export default function separatePrivateConvMembers(choosedChatPanel: ConversationResponse, currentUser: MeResponse) {
 
-	const you: ConversationMember = choosedChatPanel.members.filter(m => m.email == currentUser.email)[0];
-	const him: ConversationMember = choosedChatPanel.members.filter(m => m.email != currentUser.email)[0];
+	const you: ConversationMemberResponse = choosedChatPanel.members.filter(m => m.user.email == currentUser.email)[0];
+	const him: ConversationMemberResponse = choosedChatPanel.members.filter(m => m.user.email != currentUser.email)[0];
 
 	return { you, him }
 }

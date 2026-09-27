@@ -24,14 +24,14 @@ export default function ChatDetails({ open, onOpenChange }: Props) {
 				<div className="">
 					<div className="space-y-4">
 						<div className="*:size-20 *:rounded-full *:mx-auto">
-							<img src={API_URL + (conversation.type == "PRIVATE" ? ous().profileUrl : conversation.profileUrl)} alt="" />
+							<img src={API_URL + (conversation.type == "PRIVATE" ? ous().user.profileUrl : conversation.profileUrl)} alt="" />
 						</div>
 						{
 							conversation.type == "PRIVATE"
 								?
 								<div className="flex flex-col items-center gap-2">
-									<span className="font-medium">~ {ous().firstName + " " + ous().lastName}</span>
-									<span className="text-xs font-medium text-muted-foreground">{ous().email}</span>
+									<span className="font-medium">~ {ous().user.firstName + " " + ous().user.lastName}</span>
+									<span className="text-xs font-medium text-muted-foreground">{ous().user.email}</span>
 								</div>
 								:
 								<div className="flex flex-col items-center gap-2">

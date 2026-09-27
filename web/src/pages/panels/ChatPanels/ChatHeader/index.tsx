@@ -29,14 +29,14 @@ export default function ChatHeader() {
 				<div className="size-8 *:rounded-full">
 					{
 						conversation.type == "PRIVATE"
-							? <img src={API_URL + otherUserHandler().profileUrl} alt="" />
+							? <img src={API_URL + otherUserHandler().user.profileUrl} alt="" />
 							: <img src={API_URL + conversation.profileUrl} alt="" />
 					}
 				</div>
 				<div>
 					{
 						conversation.type == "PRIVATE"
-							? otherUserHandler().firstName + " " + otherUserHandler().lastName
+							? otherUserHandler().user.firstName + " " + otherUserHandler().user.lastName
 							: conversation.name
 					}
 				</div>

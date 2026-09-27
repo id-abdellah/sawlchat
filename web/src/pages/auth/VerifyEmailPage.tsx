@@ -23,7 +23,7 @@ import {
 import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
-import { Api } from "@/lib/api";
+import { Api } from "@/api/api";
 import type { VerifyEmailRequest, VerifyEmailResponse } from "@/dto/auth/VerifyEmailDto";
 import { useNavigate } from "react-router";
 import type { ApiResponse } from "@/dto/ApiResponse";

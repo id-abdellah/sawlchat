@@ -1,9 +1,9 @@
-import type { WsChatMessageResponse } from "@/dto/WsChatMessageDTOs";
+import type { MessageResponse } from "@/dto/WsChatMessageDTOs";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 
 export type MessagesStore = {
-	messagesByConversationId: Record<number, WsChatMessageResponse[]>,
+	messagesByConversationId: Record<number, MessageResponse[]>,
 	unreadCountsByConversationId: Record<number, number>
 }
 
@@ -16,13 +16,13 @@ export const useMessagesStore = create<MessagesStore>()(
 	)
 );
 
-export function loadMessages(conversationId: number, messages: WsChatMessageResponse[]) {
+export function loadMessages(conversationId: number, messages: MessageResponse[]) {
 	useMessagesStore.setState(s => {
 		s.messagesByConversationId[conversationId] = messages
 	})
 }
 
-export function addMessage(msg: WsChatMessageResponse) {
+export function addMessage(msg: MessageResponse) {
 	useMessagesStore.setState(s => {
 		if (!(msg.conversationId in s.messagesByConversationId)) {
 			s.messagesByConversationId[msg.conversationId] = []

@@ -1,37 +1,39 @@
-import z from "zod";
-import { userSearchResponseSchema } from "./UserSearchResponse";
+import type { UserSummaryResponse } from "@/api/generated";
 
+export type WsEventType = "MESSAGE" | "NOTIFICATION_CONVERSATION_ADDED" | "NOTIFICATION_MESSAGE_ARRIVED"
 
-export const wsChatMessageAttachementSchema = z.object({
-	id: z.number(),
-	url: z.string().nonempty(),
-	type: z.enum(["AUDIO", "IMAGE", "VIDEO", "FILE"])
-})
-
-export const wsChatMessageSchema = z.object({
-	sender: userSearchResponseSchema,
-	receiver: userSearchResponseSchema.nullable(),
-	conversationId: z.number(),
-	content: z.string().nullable(),
-	type: z.enum(["TEXT", "AUDIO", "SYSTEM"]),
-	attachments: z.array(wsChatMessageAttachementSchema).nullable()
-});
-
-
-export const wsChatMessageResponseSchema = wsChatMessageSchema.extend({
-	id: z.number(),
-	isEdited: z.boolean(),
-	createdAt: z.iso.datetime(),
-	lastUpdatedAt: z.iso.datetime()
-})
-
-export type WsMessageWrapperTypes = "MESSAGE" | "NOTIFICATION_CONVERSATION_ADDED" | "NOTIFICATION_MESSAGE_ARRIVED"
-
-export type WsMessageWrapper<T> = {
-	type: WsMessageWrapperTypes,
+export type WsEvent<T> = {
+	type: WsEventType,
 	payload: T
 }
 
-export type WsChatMessageAttachement = z.infer<typeof wsChatMessageAttachementSchema>
-export type WsChatMessageRequest = z.infer<typeof wsChatMessageSchema>;
-export type WsChatMessageResponse = z.infer<typeof wsChatMessageResponseSchema>
+export type MessageAttachmentResponse = {
+	id: number,
+	url: string,
+	type: "AUDIO" | "IMAGE" | "VIDEO" | "FILE"
+}
+
+export type MessageReactionResponse = {
+	id: number,
+	reactionType: "LIKE" | "LOVE" | "LAUGH" | "SAD" | "ANGRY" | "THUMBS_UP",
+	user: UserSummaryResponse
+}
+
+export type MessageRequest = {
+	conversationId: number,
+	content: string,
+	type: "TEXT" | "AUDIO" | "SYSTEM"
+};
+
+export type MessageResponse = {
+	id: number,
+	conversationId: number,
+	content: string,
+	type: "TEXT" | "AUDIO" | "SYSTEM",
+	createdAt: string,
+	lastUpdatedAt: string,
+	sender: UserSummaryResponse,
+	messageAttachments: MessageAttachmentResponse[],
+	messageReactions: MessageReactionResponse[]
+
+}

@@ -1,14 +1,14 @@
 import type { ApiResponse } from "@/dto/ApiResponse";
-import type { CreateConversationRequest } from "@/dto/ConversationDTOs";
-import type { UserSearchResponse } from "@/dto/UserSearchResponse"
-import { Api } from "@/lib/api";
+import { Api } from "@/api/api";
 import { useAuthStore } from "@/store/auth.store"
 import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader } from "lucide-react";
 import { toast } from "sonner";
+import { API_URL } from "@/constants";
+import type { CreateConversationRequest, UserSummaryResponse } from "@/api/generated";
 
 type Props = {
-	foundUser: UserSearchResponse
+	foundUser: UserSummaryResponse
 }
 
 export default function FoundUser({ foundUser }: Props) {
@@ -19,8 +19,6 @@ export default function FoundUser({ foundUser }: Props) {
 	const { mutate, isPending } = useMutation({
 		mutationFn: () => {
 			const body: CreateConversationRequest = {
-				description: null,
-				name: null,
 				type: "PRIVATE",
 				usersId: [foundUser.id]
 			}
@@ -44,14 +42,14 @@ export default function FoundUser({ foundUser }: Props) {
 		};
 		mutate()
 	}
-
+	console.log(foundUser)
 	return (
 		<div
 			onClick={addConversationHandler}
 			className="*:select-none flex items-center justify-between mt-4 cursor-pointer hover:bg-accent p-2 rounded-lg">
 			<div className="flex items-center gap-3">
 				<div className="w-8 rounded-full overflow-hidden">
-					<img src={`${import.meta.env.VITE_API_URL}/uploads/profiles/${foundUser.profileUrl}`} />
+					<img src={API_URL + foundUser.profileUrl} />
 				</div>
 				<div>
 					<p className="font-medium">{foundUser.firstName} {foundUser.lastName}</p>

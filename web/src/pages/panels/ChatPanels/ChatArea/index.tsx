@@ -1,6 +1,6 @@
 import type { ApiResponse } from "@/dto/ApiResponse";
-import type { WsChatMessageResponse } from "@/dto/WsChatMessageDTOs";
-import { Api } from "@/lib/api";
+import type { MessageResponse } from "@/dto/WsChatMessageDTOs";
+import { Api } from "@/api/api";
 import { subscribeToConversation } from "@/lib/stompClient";
 import { addMessage, loadMessages, useMessagesStore } from "@/store/messages.store";
 import { useUIStore } from "@/store/ui.store";
@@ -31,7 +31,7 @@ export default function ChatArea() {
 
 	const { data } = useQuery({
 		queryKey: ["conversation", choosedChatPanel.id, "messages"],
-		queryFn: () => Api.get<ApiResponse<WsChatMessageResponse[]>>(`/api/v1/conversation/${choosedChatPanel.id}/messages`),
+		queryFn: () => Api.get<ApiResponse<MessageResponse[]>>(`/api/v1/conversation/${choosedChatPanel.id}/messages`),
 	});
 
 

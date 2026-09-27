@@ -1,6 +1,6 @@
 import { API_URL } from "@/constants"
 import type { ApiResponse } from "@/dto/ApiResponse"
-import { Api } from "@/lib/api"
+import { Api } from "@/api/api"
 import FilePicker from "@/shared/FilePicker"
 import { useMutation, useQueryClient } from "@tanstack/react-query"
 import { ImageUp, Loader2 } from "lucide-react"

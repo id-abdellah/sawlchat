@@ -1,11 +1,11 @@
+import type { ConversationMemberResponse, ConversationResponse } from "@/api/generated"
 import { API_URL } from "@/constants"
-import type { Conversation, ConversationMember } from "@/dto/ConversationDTOs"
 import { useAuthStore, type AuthStore } from "@/store/auth.store"
 import { useMessagesStore } from "@/store/messages.store"
 import { uiStoreSetChatPanel } from "@/store/ui.store"
 
 type Props = {
-	conversation: Conversation
+	conversation: ConversationResponse
 }
 
 export default function ConversationComp({ conversation }: Props) {
@@ -23,7 +23,7 @@ export default function ConversationComp({ conversation }: Props) {
 			<div className="size-8 *:rounded-full">
 				{
 					conversation.type == "PRIVATE"
-						? <img src={API_URL + otherUserHandler().profileUrl} alt="" />
+						? <img src={API_URL + otherUserHandler().user.profileUrl} alt="" />
 						: <img src={API_URL + conversation.profileUrl} alt="" />
 				}
 			</div>
@@ -31,7 +31,7 @@ export default function ConversationComp({ conversation }: Props) {
 				<span className="font-medium">
 					{
 						conversation.type == "PRIVATE"
-							? otherUserHandler().firstName + " " + otherUserHandler().lastName
+							? otherUserHandler().user.firstName + " " + otherUserHandler().user.lastName
 							: conversation.name
 					}
 				</span>
@@ -49,7 +49,7 @@ export default function ConversationComp({ conversation }: Props) {
 }
 
 
-export function otherUser(conversation: Conversation, currentUser: NonNullable<AuthStore["user"]>): ConversationMember {
-	const otherUserIndex = conversation.members.findIndex(u => u.email != currentUser.email)
+export function otherUser(conversation: ConversationResponse, currentUser: NonNullable<AuthStore["user"]>): ConversationMemberResponse {
+	const otherUserIndex = conversation.members.findIndex(u => u.user.email != currentUser.email)
 	return conversation.members[otherUserIndex];
 }

@@ -1,8 +1,6 @@
 import { API_URL } from "@/constants";
 import type { ApiResponse } from "@/dto/ApiResponse";
-import type { AddUsersToGroupConversationRequest } from "@/dto/ConversationDTOs";
-import type { UserSearchResponse } from "@/dto/UserSearchResponse";
-import { Api } from "@/lib/api";
+import { Api } from "@/api/api";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogContent, DialogDescription, DialogTrigger } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
@@ -12,6 +10,7 @@ import { Loader, Plus } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
 import z from "zod";
+import type { AddUsersToGroupConversationRequest, UserSummaryResponse } from "@/api/generated";
 
 export default function AddUserToGroupDialog() {
 	const conversationId = useUIStore(s => s.choosedChatPanel!.id!)
@@ -23,7 +22,7 @@ export default function AddUserToGroupDialog() {
 	}
 
 	const { data: apiResponse, isLoading } = useQuery({
-		queryFn: () => Api.get<ApiResponse<UserSearchResponse[]>>(`/api/v1/user/search?email=${emailSearch}`),
+		queryFn: () => Api.get<ApiResponse<UserSummaryResponse[]>>(`/api/v1/user/search?email=${emailSearch}`),
 		queryKey: ["user search", emailSearch],
 		enabled: isValidEmail(emailSearch)
 	});
@@ -97,19 +96,3 @@ export default function AddUserToGroupDialog() {
 		</Dialog>
 	)
 }
-
-// export default function AddUserToGroupDialog() {
-// 	return (
-// 		<Dialog>
-// 			<DialogTrigger>
-// 				<Button size={"icon-xs"} className="bg-transparent cursor-pointer hover:bg-accent" title="Add new member"><Plus /></Button>
-// 			</DialogTrigger>
-// 			<DialogContent showCloseButton={false}>
-// 				<DialogDescription>Search user by email</DialogDescription>
-// 				<div>
-// 					<Input type="text" placeholder="search..." />
-// 				</div>
-// 			</DialogContent>
-// 		</Dialog>
-// 	)
-// }

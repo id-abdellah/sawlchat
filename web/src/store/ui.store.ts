@@ -1,11 +1,11 @@
-import type { Conversation } from "@/dto/ConversationDTOs";
+import type { ConversationResponse } from "@/api/generated";
 import { create } from "zustand";
 import { persist } from "zustand/middleware";
 import { immer } from "zustand/middleware/immer";
 
 export type UIStore = {
 	choosedDetailsPanel: "settings" | "conversations" | "calls";
-	choosedChatPanel: Conversation | null;
+	choosedChatPanel: ConversationResponse | null;
 	theme: "dark" | "light";
 }
 
@@ -30,7 +30,7 @@ export function uiStoreSetDetailPanel(panel: UIStore["choosedDetailsPanel"]) {
 	})
 }
 
-export function uiStoreSetChatPanel(chatPanel: Conversation) {
+export function uiStoreSetChatPanel(chatPanel: ConversationResponse) {
 	useUIStore.setState(s => {
 		s.choosedChatPanel = chatPanel
 	})

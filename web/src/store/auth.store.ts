@@ -2,8 +2,8 @@
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 import { persist } from "zustand/middleware";
-import type { MeResponse } from "@/dto/MeResponse";
 import { useUIStore } from "./ui.store";
+import type { MeResponse } from "@/api/generated";
 
 export type AuthStore = {
 	authToken: string | null,

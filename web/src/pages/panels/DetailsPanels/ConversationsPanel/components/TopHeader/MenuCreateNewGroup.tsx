@@ -1,6 +1,5 @@
 import type { ApiResponse } from "@/dto/ApiResponse";
-import type { CreateConversationRequest } from "@/dto/ConversationDTOs";
-import { Api } from "@/lib/api";
+import { Api } from "@/api/api";
 import { Button } from "@/shared/components/ui/button";
 import { Dialog, DialogContent, DialogHeader, DialogTitle } from "@/shared/components/ui/dialog";
 import { Input } from "@/shared/components/ui/input";
@@ -9,6 +8,7 @@ import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
+import type { CreateConversationRequest } from "@/api/generated";
 
 type Props = {
 	open: boolean,

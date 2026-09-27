@@ -11,7 +11,7 @@ import org.springframework.security.authentication.UsernamePasswordAuthenticatio
 import org.springframework.security.core.Authentication;
 import org.springframework.stereotype.Component;
 
-import com.obito.sawlChat.utils.JwtUtil;
+import com.obito.sawlChat.shared.security.JwtUtil;
 
 import java.util.List;
 

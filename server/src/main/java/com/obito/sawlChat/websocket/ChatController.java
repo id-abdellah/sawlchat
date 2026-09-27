@@ -2,89 +2,72 @@ package com.obito.sawlChat.websocket;
 
 import java.security.Principal;
 
+import org.springframework.http.HttpStatus;
 import org.springframework.messaging.handler.annotation.MessageMapping;
 import org.springframework.stereotype.Controller;
 
-import com.obito.sawlChat.dto.WsChatMessageDTOs;
-import com.obito.sawlChat.dto.WsChatMessageDTOs.WsChatMessageRequest;
-import com.obito.sawlChat.dto.WsChatMessageDTOs.WsChatMessageResponse;
-import com.obito.sawlChat.dto.WsChatMessageDTOs.WsEvent;
-import com.obito.sawlChat.dto.users.UserSearchResponse;
-import com.obito.sawlChat.enums.WsEventType;
-import com.obito.sawlChat.models.Conversation;
-import com.obito.sawlChat.models.Message;
-import com.obito.sawlChat.models.User;
-import com.obito.sawlChat.repositories.ConversationMemberRepo;
-import com.obito.sawlChat.repositories.ConversationRepo;
-import com.obito.sawlChat.repositories.MessageRepo;
-import com.obito.sawlChat.repositories.UserRepo;
+import com.obito.sawlChat.conversation.Conversation;
+import com.obito.sawlChat.conversation.ConversationRepository;
+import com.obito.sawlChat.conversationMember.ConversationMember;
+import com.obito.sawlChat.conversationMember.ConversationMemberRepository;
+import com.obito.sawlChat.message.Message;
+import com.obito.sawlChat.message.MessageMapper;
+import com.obito.sawlChat.message.MessageRepository;
+import com.obito.sawlChat.message.dto.MessageRequest;
+import com.obito.sawlChat.message.dto.MessageResponse;
+import com.obito.sawlChat.shared.errors.AppError;
+import com.obito.sawlChat.user.User;
+import com.obito.sawlChat.user.UserRepository;
+import com.obito.sawlChat.websocket.dto.WsEvent;
+import com.obito.sawlChat.websocket.enums.WsEventType;
 
+import jakarta.transaction.Transactional;
 import lombok.RequiredArgsConstructor;
 
 @Controller
 @RequiredArgsConstructor
 public class ChatController {
-	private final UserRepo userRepo;
-	private final ConversationRepo conversationRepo;
-	private final ConversationMemberRepo conversationMemberRepo;
-	private final MessageRepo messageRepo;
+	private final UserRepository userRepo;
+	private final ConversationRepository conversationRepo;
+	private final ConversationMemberRepository conversationMemberRepo;
+	private final MessageRepository messageRepo;
+	private final MessageMapper messageMapper;
 	private final WebSocketService webSocketService;
 
+	@Transactional
 	@MessageMapping("/chat")
-	public void sendMessage(WsChatMessageRequest messageRequest, Principal principal) {
+	public void sendMessage(MessageRequest msgReq, Principal principal) {
 
 		User sender = userRepo.findByEmail(principal.getName()).orElseThrow();
-		Conversation conversation = conversationRepo.findById(messageRequest.conversationId()).orElseThrow();
+		Conversation conversation = conversationRepo.findById(msgReq.conversationId()).orElseThrow();
 
 		boolean isMember = conversationMemberRepo.existsByConversationIdAndUserEmail(conversation.getId(),
 				sender.getEmail());
 
 		if (!isMember)
-			return;
+			throw new AppError(HttpStatus.FORBIDDEN, "not a member!");
 
 		Message message = Message
 				.builder()
-				.content(messageRequest.content())
-				.type(messageRequest.type())
+				.content(msgReq.content())
+				.type(msgReq.type())
 				.sender(sender)
 				.conversation(conversation)
 				.build();
 
 		Message savedMessage = messageRepo.save(message);
 
-		WsChatMessageDTOs.WsChatMessageResponse messageResponse = WsChatMessageResponse
-				.builder()
-				.id(savedMessage.getId())
-				.sender(UserSearchResponse.builder()
-						.email(sender.getEmail())
-						.firstName(sender.getFirstName())
-						.lastName(sender.getLastName())
-						.profileUrl(sender.getProfileUrl())
-						.id(sender.getId())
-						.build())
-				.receiver(null)
-				.conversationId(conversation.getId())
-				.content(savedMessage.getContent())
-				.type(savedMessage.getType())
-				.createdAt(savedMessage.getCreatedAt())
-				.lastUpdatedAt(savedMessage.getLastUpdatedAt())
-				.isEdited(savedMessage.isEdited())
-				.build();
+		MessageResponse messageResponse = messageMapper.toResponse(savedMessage);
 
 		webSocketService.sendConversationMessage(
-				messageRequest.conversationId(),
-				WsEvent
-						.<WsChatMessageResponse>builder()
-						.type(WsEventType.MESSAGE)
-						.payload(messageResponse)
-						.build());
+				conversation.getId(),
+				new WsEvent<MessageResponse>(WsEventType.MESSAGE, messageResponse));
 
-		webSocketService.sendUserNotification(
-				messageRequest.receiver().email(),
-				WsEvent
-						.<WsChatMessageResponse>builder()
-						.type(WsEventType.NOTIFICATION_MESSAGE_ARRIVED)
-						.payload(messageResponse)
-						.build());
+		for (ConversationMember member : conversation.getMembers()) {
+			User user = member.getUser();
+			webSocketService.sendUserNotification(
+					user.getEmail(),
+					new WsEvent<MessageResponse>(WsEventType.NOTIFICATION_MESSAGE_ARRIVED, messageResponse));
+		}
 	}
 }

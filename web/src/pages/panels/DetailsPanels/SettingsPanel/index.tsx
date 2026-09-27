@@ -1,6 +1,6 @@
 import { useQuery } from "@tanstack/react-query";
-import { Api } from "@/lib/api";
-import type { MeResponse } from "@/dto/MeResponse";
+import { Api } from "@/api/api";
+import type { MeResponse } from "@/api/generated";
 import type { ApiResponse } from "@/dto/ApiResponse";
 import { Loader } from "lucide-react";
 import ProfilePhoto from "./ProfilePhoto";

@@ -1,6 +1,6 @@
 
 import { API_URL } from "@/constants";
-import type { WsChatMessageRequest, WsChatMessageResponse, WsMessageWrapper } from "@/dto/WsChatMessageDTOs";
+import type { MessageRequest, MessageResponse, WsEvent } from "@/dto/WsChatMessageDTOs";
 import { useAuthStore } from "@/store/auth.store";
 import { setWebSocketConnectionStatus } from "@/store/websocket.store";
 import { Client, type IMessage, type StompSubscription } from "@stomp/stompjs";
@@ -42,27 +42,27 @@ export async function disconnectWebSocket() {
 	setWebSocketConnectionStatus("DISCONNECTED");
 }
 
-export function subscribeToConversation(conversationId: number, cb: (message: WsMessageWrapper<WsChatMessageResponse>) => void): StompSubscription {
+export function subscribeToConversation(conversationId: number, cb: (message: WsEvent<MessageResponse>) => void): StompSubscription {
 	return wsClient.subscribe(
 		`/topic/conversation/${conversationId}/messages`,
 		(message: IMessage) => {
-			const chatMessage = JSON.parse(message.body) as WsMessageWrapper<WsChatMessageResponse>;
+			const chatMessage = JSON.parse(message.body) as WsEvent<MessageResponse>;
 			cb(chatMessage);
 		}
 	);
 }
 
-export function subscribeToUserNotifications(cb: (message: WsMessageWrapper<WsChatMessageResponse>) => void): StompSubscription {
+export function subscribeToUserNotifications(cb: (message: WsEvent<MessageResponse>) => void): StompSubscription {
 	return wsClient.subscribe(
 		"/user/queue/notifications",
 		(message: IMessage) => {
-			const chatMessage = JSON.parse(message.body) as WsMessageWrapper<WsChatMessageResponse>;
+			const chatMessage = JSON.parse(message.body) as WsEvent<MessageResponse>;
 			cb(chatMessage);
 		}
 	)
 }
 
-export function sendMessage(message: WsChatMessageRequest) {
+export function sendMessage(message: MessageRequest) {
 	wsClient.publish({
 		destination: "/app/chat",
 		body: JSON.stringify(message)

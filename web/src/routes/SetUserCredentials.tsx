@@ -1,9 +1,10 @@
 import type { ApiResponse } from "@/dto/ApiResponse";
-import { meResponseSchema, type MeResponse } from "@/dto/MeResponse";
-import { Api } from "@/lib/api";
+import { Api } from "@/api/api";
 import { authStoreLogout, authStoreSetUser } from "@/store/auth.store";
 import { useQuery } from "@tanstack/react-query";
 import { Navigate, Outlet } from "react-router";
+import type { MeResponse } from "@/api/generated";
+import { zMeResponse } from "@/api/generated/zod.gen";
 
 export default function SetUserCredentials() {
 
@@ -20,7 +21,7 @@ export default function SetUserCredentials() {
 		return <Navigate to={"/signin"} replace />
 	}
 
-	if (data && meResponseSchema.safeParse(data.data)) {
+	if (data && zMeResponse.safeParse(data.data)) {
 		authStoreSetUser(data.data);
 		if (!data.data.isEmailVerified) {
 			return <Navigate to={"/verify-email"} />

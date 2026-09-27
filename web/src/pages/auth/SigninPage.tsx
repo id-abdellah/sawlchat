@@ -17,7 +17,7 @@ import { Link, useLocation, useNavigate } from "react-router";
 import type z from "zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { Api } from "@/lib/api";
+import { Api } from "@/api/api";
 import type { ApiResponse } from "@/dto/ApiResponse";
 import { authStoreLogin } from "@/store/auth.store";
 import { Loader } from "lucide-react";

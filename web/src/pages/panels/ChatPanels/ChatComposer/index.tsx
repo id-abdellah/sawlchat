@@ -1,17 +1,14 @@
-import type { WsChatMessageRequest } from "@/dto/WsChatMessageDTOs";
+import type { MessageRequest } from "@/dto/WsChatMessageDTOs";
 import { sendMessage } from "@/lib/stompClient";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";
-import { useAuthStore } from "@/store/auth.store";
 import { useUIStore } from "@/store/ui.store";
-import separatePrivateConvMembers from "@/utils/separatePrivateConvMembers";
 import { Paperclip, SendHorizontal } from "lucide-react";
 import { useState } from "react";
 import EmojiPicker from "./EmojiPicker";
 
 export default function ChatComposer() {
 	const choosedChatPanel = useUIStore(s => s.choosedChatPanel!);
-	const currentUser = useAuthStore(s => s.user!);
 
 	const [inputValue, setInputValue] = useState<string>("")
 
@@ -19,14 +16,11 @@ export default function ChatComposer() {
 		setInputValue(prev => prev + emoji)
 	}
 
-	const buildMsg: () => WsChatMessageRequest = () => {
-		const msg: WsChatMessageRequest = {
+	const buildMsg: () => MessageRequest = () => {
+		const msg: MessageRequest = {
 			content: inputValue,
 			type: "TEXT",
-			sender: separatePrivateConvMembers(choosedChatPanel, currentUser).you,
-			receiver: separatePrivateConvMembers(choosedChatPanel, currentUser).him,
 			conversationId: choosedChatPanel.id,
-			attachments: []
 		}
 		return msg;
 	}
