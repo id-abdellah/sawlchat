@@ -1,4 +1,6 @@
 package com.obito.sawlChat.auth.dto;
 
-public record SigninResponse(String token) {
+import jakarta.validation.constraints.NotNull;
+
+public record SigninResponse(@NotNull String token) {
 }

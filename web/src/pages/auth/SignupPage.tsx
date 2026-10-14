@@ -1,8 +1,4 @@
 import type { ApiResponse } from "@/dto/ApiResponse";
-import {
-	SignupRequestSchema,
-	type SignupRequest,
-} from "@/dto/auth/SignupRequest";
 import { Api } from "@/api/api";
 import { Button } from "@/shared/components/ui/button";
 import {
@@ -19,7 +15,24 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { Loader } from "lucide-react";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { Link, useNavigate } from "react-router";
-import type z from "zod";
+import z from "zod";
+import type { SignupRequest } from "@/api/generated";
+
+
+const SignupRequestSchema = z.object({
+	firstName: z
+		.string()
+		.min(4, { error: "first name should be at least 4 characters long." })
+		.max(20),
+	lastName: z
+		.string()
+		.min(4, { error: "last name should be at least 4 characters long." })
+		.max(20),
+	email: z.email({ error: "please enter a valid email address." }),
+	password: z
+		.string()
+		.min(8, { error: "password should be at leas 8 charachter long." }),
+});
 
 type FormData = z.infer<typeof SignupRequestSchema>;
 

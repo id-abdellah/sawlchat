@@ -1,6 +1,7 @@
 
+import type { MessageRequest, MessageResponse } from "@/api/generated";
 import { API_URL } from "@/constants";
-import type { MessageRequest, MessageResponse, WsEvent } from "@/dto/WsChatMessageDTOs";
+import type { WsEvent } from "@/dto/WebScoketDTOs";
 import { useAuthStore } from "@/store/auth.store";
 import { setWebSocketConnectionStatus } from "@/store/websocket.store";
 import { Client, type IMessage, type StompSubscription } from "@stomp/stompjs";

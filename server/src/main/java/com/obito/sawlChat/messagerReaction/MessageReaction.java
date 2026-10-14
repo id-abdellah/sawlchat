@@ -13,7 +13,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import jakarta.persistence.UniqueConstraint;
 import lombok.AllArgsConstructor;
@@ -35,8 +34,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class MessageReaction {
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "msg_reaction_sequence")
-	@SequenceGenerator(name = "msg_reaction_sequence", sequenceName = "msg_reaction_sequence", allocationSize = 25, initialValue = 1000)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
 	@Enumerated(EnumType.STRING)

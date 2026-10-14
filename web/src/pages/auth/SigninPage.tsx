@@ -1,7 +1,3 @@
-import {
-	SigninRequestSchema,
-	type SigninRequest,
-} from "@/dto/auth/SigninRequest";
 import { Button } from "@/shared/components/ui/button";
 import {
 	Card,
@@ -14,14 +10,19 @@ import {
 import { Input } from "@/shared/components/ui/input";
 import { Label } from "@/shared/components/ui/label";
 import { Link, useLocation, useNavigate } from "react-router";
-import type z from "zod";
+import z from "zod";
 import { useForm, type SubmitHandler } from "react-hook-form";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { Api } from "@/api/api";
 import type { ApiResponse } from "@/dto/ApiResponse";
 import { authStoreLogin } from "@/store/auth.store";
 import { Loader } from "lucide-react";
-import type { SigninResponse } from "@/dto/auth/SigninResponse";
+import type { SigninRequest, SigninResponse } from "@/api/generated";
+
+const SigninRequestSchema = z.object({
+	email: z.email({ error: "please enter a valid email address" }),
+	password: z.string().nonempty({ error: "password field is required" }).min(8, { error: "password should be at leas 8 charachter long." }),
+});
 
 type FormData = z.infer<typeof SigninRequestSchema>;
 

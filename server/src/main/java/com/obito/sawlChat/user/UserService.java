@@ -16,9 +16,7 @@ import org.springframework.web.multipart.MultipartFile;
 import com.obito.sawlChat.auth.dto.SigninRequest;
 import com.obito.sawlChat.auth.dto.SigninResponse;
 import com.obito.sawlChat.auth.dto.SignupRequest;
-import com.obito.sawlChat.otp.OtpService;
-import com.obito.sawlChat.otp.dto.VerifyEmailRequest;
-import com.obito.sawlChat.otp.dto.VerifyEmailResponse;
+import com.obito.sawlChat.otp.VerificationOtpService;
 import com.obito.sawlChat.shared.errors.AppError;
 import com.obito.sawlChat.shared.infrastructure.storage.FileCategoryEnum;
 import com.obito.sawlChat.shared.infrastructure.storage.FileStorageService;
@@ -35,7 +33,7 @@ import lombok.RequiredArgsConstructor;
 @RequiredArgsConstructor
 public class UserService {
 	private final UserRepository userRepo;
-	private final OtpService otpService;
+	private final VerificationOtpService verificationOtpService;
 	private final CurrentUserService currentUserService;
 	private final PasswordEncoder passwordEncoder;
 	private final JwtUtil jwtUtil;
@@ -54,13 +52,12 @@ public class UserService {
 				.lastName(signupRequest.lastName())
 				.email(signupRequest.email())
 				.role(UserRole.ROLE_USER)
-				.emailVerified(true)
 				.passwordHash(passwordEncoder.encode(signupRequest.password()))
 				.build();
 
 		User savedUser = userRepo.save(user);
 
-		otpService.createOtp(savedUser.getEmail());
+		verificationOtpService.createOtp(savedUser.getEmail());
 	}
 
 	public SigninResponse login(SigninRequest signinRequest) {
@@ -72,16 +69,6 @@ public class UserService {
 		final String token = jwtUtil.generatedToken(userDetails.getUsername());
 
 		return new SigninResponse(token);
-	}
-
-	@Transactional
-	public VerifyEmailResponse verifyEmail(VerifyEmailRequest verifyEmailRequest) {
-		User user = userRepo.findByEmail(currentUserService.getEmail()).orElseThrow();
-		boolean isEqual = otpService.verifyOtp(user, verifyEmailRequest.otp());
-		if (isEqual) {
-			user.setEmailVerified(true);
-		}
-		return new VerifyEmailResponse(isEqual);
 	}
 
 	public MeResponse me() {

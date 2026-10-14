@@ -2,18 +2,8 @@
 
 import * as z from 'zod';
 
-export const zVerifyEmailRequest = z.object({
+export const zVerifyOtpRequest = z.object({
     otp: z.string().length(6)
-});
-
-export const zVerifyEmailResponse = z.object({
-    isVerified: z.boolean()
-});
-
-export const zApiResponseVerifyEmailResponse = z.object({
-    success: z.boolean().optional(),
-    message: z.string().optional(),
-    data: zVerifyEmailResponse.optional()
 });
 
 export const zApiResponseVoid = z.object({
@@ -47,7 +37,7 @@ export const zSigninRequest = z.object({
 });
 
 export const zSigninResponse = z.object({
-    token: z.string().optional()
+    token: z.string()
 });
 
 export const zApiResponseSigninResponse = z.object({
@@ -166,12 +156,31 @@ export const zApiResponseListMessageResponse = z.object({
     data: z.array(zMessageResponse).optional()
 });
 
-export const zVerifyEmailBody = zVerifyEmailRequest;
+export const zMessageRequest = z.object({
+    conversationId: z.coerce.bigint().min(BigInt('-9223372036854775808'), { error: 'Invalid value: Expected int64 to be >= -9223372036854775808' }).max(BigInt('9223372036854775807'), { error: 'Invalid value: Expected int64 to be <= 9223372036854775807' }),
+    content: z.string().min(1),
+    type: z.enum([
+        'TEXT',
+        'AUDIO',
+        'SYSTEM'
+    ])
+});
+
+export const zWsEvent = z.object({
+    type: z.enum([
+        'MESSAGE',
+        'NOTIFICATION_CONVERSATION_ADDED',
+        'NOTIFICATION_MESSAGE_ARRIVED'
+    ]),
+    payload: z.record(z.string(), z.unknown()).optional()
+});
+
+export const zVerifyOtpBody = zVerifyOtpRequest;
 
 /**
  * OK
  */
-export const zVerifyEmailResponse2 = zApiResponseVerifyEmailResponse;
+export const zVerifyOtpResponse = zApiResponseVoid;
 
 /**
  * OK

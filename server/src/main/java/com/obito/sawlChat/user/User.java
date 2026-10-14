@@ -9,7 +9,7 @@ import org.hibernate.annotations.UpdateTimestamp;
 import com.obito.sawlChat.conversationMember.ConversationMember;
 import com.obito.sawlChat.message.Message;
 import com.obito.sawlChat.messagerReaction.MessageReaction;
-import com.obito.sawlChat.otp.EmailVerificationOTP;
+import com.obito.sawlChat.otp.VerificationOtp;
 import com.obito.sawlChat.user.enums.UserRole;
 
 import jakarta.persistence.CascadeType;
@@ -22,7 +22,6 @@ import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -37,8 +36,7 @@ import lombok.NoArgsConstructor;
 @AllArgsConstructor
 public class User {
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "user_sequence")
-	@SequenceGenerator(name = "user_sequence", sequenceName = "user_sequence", allocationSize = 25, initialValue = 1000)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
 	@Column(nullable = false)
@@ -56,9 +54,6 @@ public class User {
 
 	@Column(nullable = false)
 	private String passwordHash;
-
-	@Builder.Default
-	private boolean active = true;
 
 	@Builder.Default
 	private String profileUrl = "/uploads/profiles/default-profile.jpg";
@@ -85,5 +80,5 @@ public class User {
 	private List<ConversationMember> conversationMembers;
 
 	@OneToMany(mappedBy = "user", fetch = FetchType.LAZY, cascade = CascadeType.REMOVE)
-	private List<EmailVerificationOTP> emailVerificationOTPs;
+	private List<VerificationOtp> verificationOtps;
 }

@@ -25,7 +25,6 @@ import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
 import jakarta.persistence.OneToMany;
-import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -41,18 +40,11 @@ import lombok.NoArgsConstructor;
 public class Message {
 
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "message_sequence")
-	@SequenceGenerator(name = "message_sequence", sequenceName = "message_sequence", allocationSize = 25, initialValue = 1000)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
 	@Column(columnDefinition = "TEXT")
 	private String content;
-
-	@Builder.Default
-	private boolean isEdited = false;
-
-	@Builder.Default
-	private boolean starred = false;
 
 	@Enumerated(EnumType.STRING)
 	private MessageType type;

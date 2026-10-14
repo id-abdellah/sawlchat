@@ -4,10 +4,13 @@ import java.time.Instant;
 
 import org.hibernate.annotations.CreationTimestamp;
 
+import com.obito.sawlChat.otp.enums.OtpPurposeEnum;
 import com.obito.sawlChat.user.User;
 
 import jakarta.persistence.Column;
 import jakarta.persistence.Entity;
+import jakarta.persistence.EnumType;
+import jakarta.persistence.Enumerated;
 import jakarta.persistence.FetchType;
 import jakarta.persistence.GeneratedValue;
 import jakarta.persistence.GenerationType;
@@ -21,18 +24,21 @@ import lombok.Data;
 import lombok.NoArgsConstructor;
 
 @Entity
-@Table(name = "email_verification_otps")
+@Table(name = "verification_otps")
 @Builder
 @Data
 @NoArgsConstructor
 @AllArgsConstructor
-public class EmailVerificationOTP {
+public class VerificationOtp {
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
 	@Column(nullable = false)
 	private String otp;
+
+	@Enumerated(EnumType.STRING)
+	private OtpPurposeEnum purpose;
 
 	@Column(nullable = false)
 	private Instant expiresAt;

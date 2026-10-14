@@ -1,4 +1,4 @@
-import type { MessageRequest } from "@/dto/WsChatMessageDTOs";
+import type { MessageRequest } from "@/api/generated";
 import { sendMessage } from "@/lib/stompClient";
 import { Button } from "@/shared/components/ui/button";
 import { Input } from "@/shared/components/ui/input";

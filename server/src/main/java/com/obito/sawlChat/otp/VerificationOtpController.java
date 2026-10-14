@@ -7,11 +7,9 @@ import org.springframework.web.bind.annotation.RequestBody;
 import org.springframework.web.bind.annotation.RequestMapping;
 import org.springframework.web.bind.annotation.RestController;
 
-import com.obito.sawlChat.otp.dto.VerifyEmailRequest;
-import com.obito.sawlChat.otp.dto.VerifyEmailResponse;
+import com.obito.sawlChat.otp.dto.VerifyOtpRequest;
 import com.obito.sawlChat.shared.dto.ApiResponse;
 import com.obito.sawlChat.shared.security.CurrentUserService;
-import com.obito.sawlChat.user.UserService;
 
 import jakarta.validation.Valid;
 import lombok.RequiredArgsConstructor;
@@ -19,23 +17,29 @@ import lombok.RequiredArgsConstructor;
 @RestController
 @RequestMapping("/api/v1/otp")
 @RequiredArgsConstructor
-public class OtpController {
+public class VerificationOtpController {
 
-	private final UserService userService;
-	private final OtpService otpService;
+	private final VerificationOtpService verificationOtpService;
 	private final CurrentUserService currentUserService;
 
 	@PostMapping("/create")
 	public ApiResponse<Void> createNewOtp() {
-		otpService.createOtp(currentUserService.getEmail());
-		return new ApiResponse<>(true, "", null);
+		verificationOtpService.createOtp(currentUserService.getEmail());
+		return new ApiResponse<>(true, "otp was sent to your email", null);
 	}
 
 	@PostMapping("/verify")
-	public ResponseEntity<ApiResponse<VerifyEmailResponse>> verifyEmail(@Valid @RequestBody VerifyEmailRequest body) {
-		VerifyEmailResponse verifyResponse = userService.verifyEmail(body);
-		return ResponseEntity.status(verifyResponse.isVerified() ? HttpStatus.OK : HttpStatus.BAD_REQUEST)
-				.body((new ApiResponse<>(verifyResponse.isVerified(), "", verifyResponse)));
+	public ResponseEntity<ApiResponse<Void>> verifyOtp(@Valid @RequestBody VerifyOtpRequest body) {
+		boolean isVerified = verificationOtpService.verifyOtp(body.otp());
+
+		if (!isVerified)
+			return ResponseEntity
+					.status(HttpStatus.BAD_REQUEST)
+					.body(new ApiResponse<Void>(isVerified, "invalid otp", null));
+
+		return ResponseEntity
+				.status(HttpStatus.OK)
+				.body((new ApiResponse<Void>(isVerified, "otp verified", null)));
 	}
 
 }

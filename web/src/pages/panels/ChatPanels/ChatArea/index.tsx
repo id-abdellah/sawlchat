@@ -1,5 +1,4 @@
 import type { ApiResponse } from "@/dto/ApiResponse";
-import type { MessageResponse } from "@/dto/WsChatMessageDTOs";
 import { Api } from "@/api/api";
 import { subscribeToConversation } from "@/lib/stompClient";
 import { addMessage, loadMessages, useMessagesStore } from "@/store/messages.store";
@@ -8,6 +7,7 @@ import { useWebSocketStore } from "@/store/websocket.store";
 import { useQuery } from "@tanstack/react-query";
 import { useEffect, useRef } from "react";
 import MessageBox from "./MessageBox";
+import type { MessageResponse } from "@/api/generated";
 
 export default function ChatArea() {
 	const choosedChatPanel = useUIStore(s => s.choosedChatPanel!);

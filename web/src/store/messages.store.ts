@@ -1,4 +1,4 @@
-import type { MessageResponse } from "@/dto/WsChatMessageDTOs";
+import type { MessageResponse } from "@/api/generated";
 import { create } from "zustand";
 import { immer } from "zustand/middleware/immer";
 

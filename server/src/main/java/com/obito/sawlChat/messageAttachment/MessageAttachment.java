@@ -12,7 +12,6 @@ import jakarta.persistence.GenerationType;
 import jakarta.persistence.Id;
 import jakarta.persistence.JoinColumn;
 import jakarta.persistence.ManyToOne;
-import jakarta.persistence.SequenceGenerator;
 import jakarta.persistence.Table;
 import lombok.AllArgsConstructor;
 import lombok.Builder;
@@ -27,8 +26,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class MessageAttachment {
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE, generator = "msg_attachment_sequence")
-	@SequenceGenerator(name = "msg_attachment_sequence", sequenceName = "msg_attachment_sequence", allocationSize = 25, initialValue = 1000)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
 	@Enumerated(EnumType.STRING)

@@ -51,7 +51,7 @@ export default function AddUserToGroupDialog() {
 				<Button size={"icon-xs"} className="bg-transparent cursor-pointer hover:bg-accent" title="Add new member"><Plus /></Button>
 			</DialogTrigger>
 			<DialogContent>
-				<DialogDescription>Search by user email to add new chat</DialogDescription>
+				<DialogDescription>Search by user email to add new member</DialogDescription>
 				<div>
 					<div>
 						<Input placeholder="Search by user email" value={emailSearch} onChange={(e) => setEmailSearch(e.target.value)} />

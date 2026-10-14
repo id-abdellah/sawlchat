@@ -4,18 +4,8 @@ export type ClientOptions = {
     baseUrl: 'http://localhost:8080' | (string & {});
 };
 
-export type VerifyEmailRequest = {
+export type VerifyOtpRequest = {
     otp: string;
-};
-
-export type ApiResponseVerifyEmailResponse = {
-    success?: boolean;
-    message?: string;
-    data?: VerifyEmailResponse;
-};
-
-export type VerifyEmailResponse = {
-    isVerified: boolean;
 };
 
 export type ApiResponseVoid = {
@@ -55,7 +45,7 @@ export type ApiResponseSigninResponse = {
 };
 
 export type SigninResponse = {
-    token?: string;
+    token: string;
 };
 
 export type ApiResponseString = {
@@ -148,21 +138,34 @@ export type MessageResponse = {
     messageReactions: Array<MessageReactionResponse>;
 };
 
-export type VerifyEmailData = {
-    body: VerifyEmailRequest;
+export type MessageRequest = {
+    conversationId: number;
+    content: string;
+    type: 'TEXT' | 'AUDIO' | 'SYSTEM';
+};
+
+export type WsEvent = {
+    type: 'MESSAGE' | 'NOTIFICATION_CONVERSATION_ADDED' | 'NOTIFICATION_MESSAGE_ARRIVED';
+    payload?: {
+        [key: string]: unknown;
+    };
+};
+
+export type VerifyOtpData = {
+    body: VerifyOtpRequest;
     path?: never;
     query?: never;
     url: '/api/v1/otp/verify';
 };
 
-export type VerifyEmailResponses = {
+export type VerifyOtpResponses = {
     /**
      * OK
      */
-    200: ApiResponseVerifyEmailResponse;
+    200: ApiResponseVoid;
 };
 
-export type VerifyEmailResponse2 = VerifyEmailResponses[keyof VerifyEmailResponses];
+export type VerifyOtpResponse = VerifyOtpResponses[keyof VerifyOtpResponses];
 
 export type CreateNewOtpData = {
     body?: never;

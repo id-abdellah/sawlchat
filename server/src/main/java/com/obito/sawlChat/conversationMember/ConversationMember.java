@@ -32,7 +32,7 @@ import lombok.NoArgsConstructor;
 @Builder
 public class ConversationMember {
 	@Id
-	@GeneratedValue(strategy = GenerationType.SEQUENCE)
+	@GeneratedValue(strategy = GenerationType.IDENTITY)
 	private Long id;
 
 	@ManyToOne(fetch = FetchType.LAZY)

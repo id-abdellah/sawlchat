@@ -1,6 +1,5 @@
-import type { MeResponse } from "@/api/generated"
+import type { MeResponse, MessageResponse } from "@/api/generated"
 import { API_URL } from "@/constants"
-import type { MessageResponse } from "@/dto/WsChatMessageDTOs"
 import { useAuthStore } from "@/store/auth.store"
 import { useUIStore } from "@/store/ui.store"
 

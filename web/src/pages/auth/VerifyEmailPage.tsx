@@ -24,20 +24,18 @@ import { REGEXP_ONLY_DIGITS } from "input-otp";
 import { useState } from "react";
 import { useMutation } from "@tanstack/react-query";
 import { Api } from "@/api/api";
-import type { VerifyEmailRequest, VerifyEmailResponse } from "@/dto/auth/VerifyEmailDto";
-import { useNavigate } from "react-router";
 import type { ApiResponse } from "@/dto/ApiResponse";
+import type { VerifyOtpRequest } from "@/api/generated";
 
 export default function VerifyEmailPage() {
 
-	const navigate = useNavigate();
 	const [otpValue, setOtpValue] = useState<string>("");
 	const [isInvalid, setIsInvalid] = useState<boolean>(false);
 
 	const verifyOtp = useMutation({
-		mutationFn: async () => Api.post<ApiResponse<VerifyEmailResponse>, VerifyEmailRequest>("/api/v1/otp/verify", { otp: otpValue }),
+		mutationFn: async () => Api.post<ApiResponse<void>, VerifyOtpRequest>("/api/v1/otp/verify", { otp: otpValue }),
 		onSuccess: () => {
-			navigate("/")
+			location.href = "/"
 		},
 		onError: () => {
 			setIsInvalid(true)
@@ -67,8 +65,12 @@ export default function VerifyEmailPage() {
 								Verification code
 							</FieldLabel>
 							<Button disabled={resendOtp.isSuccess || resendOtp.isPending} variant="outline" size="xs" onClick={() => resendOtp.mutate()}>
-								<RefreshCwIcon />
-								Resend Code
+								<RefreshCwIcon className={resendOtp.isPending ? "animate-spin" : "animate-none"} />
+								{
+									resendOtp.isSuccess
+										? "OTP sent"
+										: "Resend OTP"
+								}
 							</Button>
 						</div>
 						<InputOTP value={otpValue} onChange={(v) => setOtpValue(v)} minLength={6} maxLength={6} id="otp-verification" pattern={REGEXP_ONLY_DIGITS} required>
